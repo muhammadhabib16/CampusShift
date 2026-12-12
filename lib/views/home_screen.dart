@@ -17,7 +17,7 @@ import 'home/quick_actions.dart';
 import 'home/safe_meet_banner.dart';
 
 /// Beranda: menyusun bagian-bagian di folder `home/` menjadi satu halaman
-/// yang dapat di-refresh.
+/// yang bersih, ringkas, dan dapat di-refresh.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.onSelectTab});
 
@@ -35,16 +35,18 @@ class HomeScreen extends StatelessWidget {
           onRefresh: homeViewModel.loadLatestListings,
           color: AppColors.primary,
           child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
             slivers: [
               SliverToBoxAdapter(child: HomeHeader(onSelectTab: onSelectTab)),
-              const _Section(child: SafeMeetBanner()),
               _Section(
                 child: QuickActions(
                   displayName: displayName,
                   onSelectTab: onSelectTab,
                 ),
               ),
-              const _Section(child: ActiveMeetupCard()),
+              _Section(child: ActiveMeetupCard(onSelectTab: onSelectTab)),
               _Section(
                 top: AppSpacing.xl,
                 bottom: AppSpacing.xs,
@@ -60,6 +62,10 @@ class HomeScreen extends StatelessWidget {
                   height: 250,
                   child: _LatestListings(viewModel: homeViewModel),
                 ),
+              ),
+              _Section(
+                top: AppSpacing.lg,
+                child: SafeMeetBanner(onSelectTab: onSelectTab),
               ),
               const _Section(
                 top: AppSpacing.xl,
@@ -164,6 +170,7 @@ class _LatestListings extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
+      physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       itemCount: listings.length,
       itemBuilder: (context, index) =>

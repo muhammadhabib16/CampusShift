@@ -2,15 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_strings.dart';
+import '../../core/app_tabs.dart';
 import '../../models/barter_deal.dart';
 import '../../shared/widgets/shared_widgets.dart';
 import '../../theme/app_tokens.dart';
 import '../../viewmodels/barter_view_model.dart';
+import '../../viewmodels/item_viewmodel.dart';
 import 'barter_confirmation_screen.dart';
 import 'widgets/barter_visuals.dart';
 
 class BarterListScreen extends StatelessWidget {
-  const BarterListScreen({super.key});
+  const BarterListScreen({super.key, this.onSelectTab});
+
+  final ValueChanged<int>? onSelectTab;
+
+  void _openBarterCatalog(BuildContext context) {
+    context.read<ItemViewModel?>()?.updateFilter(type: 'Terbuka Barter');
+    onSelectTab?.call(AppTabs.catalog);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,17 +28,29 @@ class BarterListScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
+          automaticallyImplyLeading: onSelectTab == null,
           backgroundColor: AppColors.surface,
           elevation: 0,
           title: const Text(
             'Barter Saya',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
           ),
-          actions: const [NotificationBell()],
+          actions: [
+            if (onSelectTab != null)
+              IconButton(
+                tooltip: 'Cari Barang Barter',
+                icon: const Icon(
+                  Icons.explore_outlined,
+                  color: AppColors.primary,
+                ),
+                onPressed: () => _openBarterCatalog(context),
+              ),
+            const NotificationBell(),
+          ],
           bottom: const TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textSecondary,
@@ -42,8 +63,19 @@ class BarterListScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [_BarterList(sent: true), _BarterList(sent: false)],
+        body: TabBarView(
+          children: [
+            _BarterList(
+              sent: true,
+              onExploreBarter:
+                  onSelectTab != null ? () => _openBarterCatalog(context) : null,
+            ),
+            _BarterList(
+              sent: false,
+              onExploreBarter:
+                  onSelectTab != null ? () => _openBarterCatalog(context) : null,
+            ),
+          ],
         ),
       ),
     );
@@ -52,7 +84,8 @@ class BarterListScreen extends StatelessWidget {
 
 class _BarterList extends StatelessWidget {
   final bool sent;
-  const _BarterList({required this.sent});
+  final VoidCallback? onExploreBarter;
+  const _BarterList({required this.sent, this.onExploreBarter});
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +93,12 @@ class _BarterList extends StatelessWidget {
     final barters = sent ? viewModel.sentDeals : viewModel.receivedDeals;
 
     if (barters.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         title: AppStrings.emptyBarterTitle,
         description: AppStrings.emptyBarterDesc,
         icon: Icons.swap_horiz_rounded,
+        actionLabel: onExploreBarter != null ? 'Jelajahi Katalog Barter' : null,
+        onAction: onExploreBarter,
       );
     }
 

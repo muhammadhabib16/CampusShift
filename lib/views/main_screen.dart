@@ -7,6 +7,7 @@ import '../services/connectivity_service.dart';
 import '../services/meetup_repository.dart';
 import '../services/notification_center.dart';
 import '../shared/widgets/offline_banner.dart';
+import '../theme/app_tokens.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/barter_view_model.dart';
 import '../viewmodels/grant_claim_viewmodel.dart';
@@ -17,13 +18,10 @@ import 'barter/barter_list_screen.dart';
 import 'home_screen.dart';
 import 'listing/catalog_screen.dart';
 import 'profile_screen.dart';
+import 'safe_meet/my_meetups_screen.dart';
 
-/// Kerangka utama setelah login: empat tab dengan navigasi bawah.
-///
-/// Tanggung jawab layar ini:
-/// 1. Mengikat data pengguna yang login ke modul yang membutuhkannya.
-/// 2. Memuat data awal semua tab.
-/// 3. Memuat ulang data saat koneksi kembali setelah offline.
+/// Kerangka utama setelah login: lima tab dengan navigasi bawah yang jelas
+/// dan transisi halus antar tab sambil mempertahankan state tiap layar.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -31,20 +29,34 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen>
+    with SingleTickerProviderStateMixin {
   int _selectedIndex = AppTabs.home;
   NotificationCenter? _notifications;
+  late final AnimationController _tabFadeController;
+  late final Animation<double> _tabFadeAnimation;
 
   late final List<Widget> _screens = [
     HomeScreen(onSelectTab: _selectTab),
     const CatalogScreen(),
-    const BarterListScreen(),
-    const ProfileScreen(),
+    BarterListScreen(onSelectTab: _selectTab),
+    const MyMeetupsScreen(isTabRoot: true),
+    ProfileScreen(onSelectTab: _selectTab),
   ];
 
   @override
   void initState() {
     super.initState();
+    _tabFadeController = AnimationController(
+      vsync: this,
+      duration: AppDurations.quick,
+      value: 1.0,
+    );
+    _tabFadeAnimation = CurvedAnimation(
+      parent: _tabFadeController,
+      curve: AppDurations.inCurve,
+    );
+
     final user = context.read<AuthViewModel>().currentUser;
 
     // Harus sebelum frame pertama: layar pertemuan membaca ID ini saat build.
@@ -62,6 +74,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
+    _tabFadeController.dispose();
     if (ConnectivityService.instance.onReconnect == _reloadAfterReconnect) {
       ConnectivityService.instance.onReconnect = null;
     }
@@ -109,41 +122,105 @@ class _MainScreenState extends State<MainScreen> {
     _notifications?.refresh();
   }
 
-  void _selectTab(int index) => setState(() => _selectedIndex = index);
+  void _selectTab(int index) {
+    if (index == _selectedIndex || index < 0 || index >= _screens.length) {
+      return;
+    }
+    setState(() => _selectedIndex = index);
+    _tabFadeController.forward(from: 0.72);
+  }
+
+  Widget _badgedIcon(IconData icon, int count) {
+    if (count <= 0) return Icon(icon);
+    return Badge(
+      label: Text(count > 9 ? '9+' : '$count'),
+      backgroundColor: AppColors.primary,
+      textColor: AppColors.onPrimary,
+      child: Icon(icon),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final barterIncoming = context
+        .watch<BarterViewModel>()
+        .receivedDeals
+        .where((d) => d.status == 'Menunggu Konfirmasi' || d.status == 'Diajukan')
+        .length;
+    final meetupRepo = MeetupRepository();
+
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+      body: FadeTransition(
+        opacity: _tabFadeAnimation,
+        child: IndexedStack(index: _selectedIndex, children: _screens),
+      ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const OfflineBanner(),
-          NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _selectTab,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Beranda',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.grid_view_outlined),
-                selectedIcon: Icon(Icons.grid_view_rounded),
-                label: 'Katalog',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.swap_horiz_outlined),
-                selectedIcon: Icon(Icons.swap_horiz_rounded),
-                label: 'Barter',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outlined),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Profil',
-              ),
-            ],
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(top: BorderSide(color: AppColors.outline)),
+            ),
+            child: ListenableBuilder(
+              listenable: meetupRepo,
+              builder: (context, _) {
+                final activeMeetups = meetupRepo
+                    .getAllMeetups()
+                    .where(
+                      (m) =>
+                          (m.isDiajukan || m.isDikonfirmasi) &&
+                          (m.requesterId == MeetupRepository.currentUserId ||
+                              m.ownerId == MeetupRepository.currentUserId),
+                    )
+                    .length;
+
+                return NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: _selectTab,
+                  destinations: [
+                    const NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Beranda',
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.grid_view_outlined),
+                      selectedIcon: Icon(Icons.grid_view_rounded),
+                      label: 'Katalog',
+                    ),
+                    NavigationDestination(
+                      icon: _badgedIcon(
+                        Icons.swap_horiz_outlined,
+                        barterIncoming,
+                      ),
+                      selectedIcon: _badgedIcon(
+                        Icons.swap_horiz_rounded,
+                        barterIncoming,
+                      ),
+                      label: 'Barter',
+                    ),
+                    NavigationDestination(
+                      icon: _badgedIcon(
+                        Icons.event_note_outlined,
+                        activeMeetups,
+                      ),
+                      selectedIcon: _badgedIcon(
+                        Icons.event_note_rounded,
+                        activeMeetups,
+                      ),
+                      label: 'Pertemuan',
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.person_outlined),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: 'Profil',
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),

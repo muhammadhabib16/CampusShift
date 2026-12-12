@@ -144,6 +144,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         color: AppColors.textSecondary,
                         size: 20,
                       ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'Hapus pencarian',
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: AppColors.textSecondary,
+                              ),
+                              onPressed: () {
+                                _searchController.clear();
+                                viewModel.updateFilter(query: '');
+                                setState(() {});
+                              },
+                            )
+                          : null,
                       border: OutlineInputBorder(
                         borderRadius: AppRadius.pill,
                         borderSide: const BorderSide(color: AppColors.outline),
@@ -166,6 +181,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         vertical: 10,
                       ),
                     ),
+                    onChanged: (_) => setState(() {}),
                     onSubmitted: (val) => viewModel.updateFilter(query: val),
                   ),
                 ),

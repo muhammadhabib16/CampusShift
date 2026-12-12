@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_tabs.dart';
 import '../../theme/app_tokens.dart';
 import '../safe_meet/my_meetups_screen.dart';
 import '../safe_meet/safe_meet_directory_screen.dart';
 
-/// Banner ajakan bertransaksi di titik temu resmi kampus.
+/// Banner ringkas ajakan bertransaksi di titik temu resmi kampus Unand.
 class SafeMeetBanner extends StatelessWidget {
-  const SafeMeetBanner({super.key});
+  const SafeMeetBanner({super.key, this.onSelectTab});
+
+  final ValueChanged<int>? onSelectTab;
 
   @override
   Widget build(BuildContext context) {
@@ -35,14 +38,14 @@ class SafeMeetBanner extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.shield_outlined, color: Colors.white, size: 14),
+                    Icon(Icons.shield_outlined, color: Colors.white, size: 13),
                     SizedBox(width: 4),
                     Text(
                       'Safe-Meet Point',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -56,18 +59,18 @@ class SafeMeetBanner extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           const Text(
             'Transaksi COD Aman di Kampus Unand',
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           const Text(
-            'Gunakan titik temu resmi Unand (pos satpam, perpus, rektorat) yang terpantau CCTV & aman.',
+            'Gunakan titik temu resmi (pos satpam, perpus, rektorat) yang terpantau CCTV.',
             style: TextStyle(fontSize: 12, color: Colors.white70, height: 1.35),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -91,7 +94,7 @@ class SafeMeetBanner extends StatelessWidget {
                   label: const Text(
                     'Peta Titik Temu',
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       fontSize: 12,
                       color: AppColors.primary,
                     ),
@@ -99,13 +102,11 @@ class SafeMeetBanner extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(40),
                     backgroundColor: Colors.white,
                     foregroundColor: AppColors.primary,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.medium,
                     ),
@@ -117,11 +118,15 @@ class SafeMeetBanner extends StatelessWidget {
                 flex: 2,
                 child: OutlinedButton.icon(
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const MyMeetupsScreen(),
-                      ),
-                    );
+                    if (onSelectTab != null) {
+                      onSelectTab!(AppTabs.meetups);
+                    } else {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const MyMeetupsScreen(),
+                        ),
+                      );
+                    }
                   },
                   icon: const Icon(
                     Icons.calendar_today_rounded,
@@ -135,10 +140,8 @@ class SafeMeetBanner extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
-                    ),
+                    minimumSize: const Size.fromHeight(40),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     side: const BorderSide(color: Colors.white70),
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.medium,

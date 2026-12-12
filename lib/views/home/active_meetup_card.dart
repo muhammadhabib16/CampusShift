@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_tabs.dart';
 import '../../models/handover_token_model.dart';
 import '../../models/meetup.dart';
 import '../../services/meetup_repository.dart';
@@ -8,10 +9,12 @@ import '../../theme/app_tokens.dart';
 import '../handover/serah_terima_qr_screen.dart';
 import '../safe_meet/my_meetups_screen.dart';
 
-/// Kartu pertemuan terkonfirmasi terdekat dengan pintasan ke sesi QR
-/// serah terima; menampilkan ajakan melihat jadwal bila belum ada.
+/// Kartu pertemuan terkonfirmasi terdekat dengan desain bersih dan pintasan
+/// langsung ke sesi QR serah terima atau jadwal pertemuan.
 class ActiveMeetupCard extends StatelessWidget {
-  const ActiveMeetupCard({super.key});
+  const ActiveMeetupCard({super.key, this.onSelectTab});
+
+  final ValueChanged<int>? onSelectTab;
 
   @override
   Widget build(BuildContext context) {
@@ -26,79 +29,86 @@ class ActiveMeetupCard extends StatelessWidget {
   }
 
   Widget _buildMeetupCardContent(BuildContext context, Meetup? meetup) {
-    return Container(
+    final hasMeetup = meetup != null;
+
+    return AppCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.onPrimaryContainer],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.large,
-        boxShadow: AppElevation.softShadow,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
+                  color: AppColors.primaryContainer,
                   borderRadius: AppRadius.small,
                 ),
                 child: const Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.qr_code_2_rounded,
-                      color: Colors.white,
+                      color: AppColors.primary,
                       size: 14,
                     ),
                     SizedBox(width: 4),
                     Text(
                       'SERAH TERIMA QR',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimaryContainer,
                         fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
                       ),
                     ),
                   ],
                 ),
               ),
               const Spacer(),
-              if (meetup != null)
-                const StatusBadge(status: 'Dikonfirmasi', compact: true),
+              if (hasMeetup)
+                const StatusBadge(status: 'Dikonfirmasi', compact: true)
+              else
+                const Text(
+                  'Belum ada jadwal',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
             meetup?.itemTitle ?? 'Belum ada pertemuan terkonfirmasi',
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 15,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
           Row(
             children: [
               Icon(
-                meetup == null
-                    ? Icons.info_outline_rounded
-                    : Icons.location_on_outlined,
-                color: Colors.white70,
-                size: 14,
+                hasMeetup
+                    ? Icons.location_on_outlined
+                    : Icons.info_outline_rounded,
+                color: hasMeetup ? AppColors.primary : AppColors.textSecondary,
+                size: 15,
               ),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  meetup == null
-                      ? 'Sesi QR tersedia setelah pemilik mengonfirmasi pertemuan.'
-                      : '${meetup.safeMeetPoint.name} • ${meetup.formattedShortDateTime}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  hasMeetup
+                      ? '${meetup.safeMeetPoint.name} • ${meetup.formattedShortDateTime}'
+                      : 'Sesi QR otomatis aktif setelah pemilik mengonfirmasi jadwal pertemuan.',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
                 ),
               ),
             ],
@@ -106,48 +116,46 @@ class ActiveMeetupCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => meetup == null
-                        ? const MyMeetupsScreen()
-                        : SerahTerimaQrScreen(
+            child: hasMeetup
+                ? ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => SerahTerimaQrScreen(
                             meetupDetail: MeetupDetailModel.fromMeetup(
                               meetup,
                               viewerId: MeetupRepository.currentUserId,
                             ),
                           ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.qr_code_rounded, size: 18),
+                    label: const Text('Buka Sesi QR Serah Terima'),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: () {
+                      if (onSelectTab != null) {
+                        onSelectTab!(AppTabs.meetups);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyMeetupsScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.event_note_rounded, size: 18),
+                    label: const Text('Lihat Jadwal Pertemuan Saya'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                    ),
                   ),
-                );
-              },
-              icon: Icon(
-                meetup == null
-                    ? Icons.event_note_rounded
-                    : Icons.qr_code_rounded,
-                size: 18,
-                color: AppColors.primary,
-              ),
-              label: Text(
-                meetup == null
-                    ? 'Lihat Jadwal Pertemuan Saya'
-                    : 'Buka Sesi QR Serah Terima',
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadius.medium,
-                ),
-              ),
-            ),
           ),
         ],
       ),

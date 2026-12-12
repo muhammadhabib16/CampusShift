@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/app_tabs.dart';
 import '../../shared/widgets/shared_widgets.dart';
 import '../../theme/app_tokens.dart';
-import '../safe_meet/my_meetups_screen.dart';
+import '../listing/add_listing_screen.dart';
 
-/// Baris atas Beranda: logo, pintasan jadwal, pencarian, dan notifikasi.
+/// Baris atas Beranda: identitas brand, pintasan pasang listing, notifikasi,
+/// dan bilah pencarian cepat yang langsung membuka tab Katalog.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, this.onSelectTab});
 
@@ -14,75 +15,128 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.outline)),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primaryContainer,
-              borderRadius: AppRadius.small,
-            ),
-            child: const Icon(
-              Icons.recycling_rounded,
-              color: AppColors.primary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          Row(
             children: [
-              Text(
-                'CampuShift',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  borderRadius: AppRadius.medium,
+                ),
+                child: const Icon(
+                  Icons.recycling_rounded,
                   color: AppColors.primary,
-                  letterSpacing: -0.3,
+                  size: 22,
                 ),
               ),
-              Text(
-                'Universitas Andalas',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+              const SizedBox(width: AppSpacing.sm),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'CampuShift',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  Text(
+                    'Ekosistem Sirkular Unand',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AddListingScreen()),
+                  );
+                },
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Pasang'),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.primaryContainer,
+                  foregroundColor: AppColors.onPrimaryContainer,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  shape: const StadiumBorder(),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
+              const SizedBox(width: AppSpacing.xs),
+              const NotificationBell(),
             ],
           ),
-          const Spacer(),
-          IconButton(
-            tooltip: 'Jadwal Pertemuan Saya',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const MyMeetupsScreen()),
-              );
-            },
-            icon: const Icon(
-              Icons.event_note_rounded,
-              color: AppColors.primary,
+          const SizedBox(height: AppSpacing.md),
+          // Bilah pencarian cepat menuju Katalog
+          Material(
+            color: AppColors.surfaceVariant,
+            borderRadius: AppRadius.pill,
+            child: InkWell(
+              onTap: () => onSelectTab?.call(AppTabs.catalog),
+              borderRadius: AppRadius.pill,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: 11,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: AppRadius.pill,
+                  border: Border.all(color: AppColors.outline),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.search_rounded,
+                      size: 19,
+                      color: AppColors.textSecondary,
+                    ),
+                    SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Cari buku, kalkulator, furnitur kos…',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          IconButton(
-            tooltip: 'Cari di Katalog',
-            onPressed: () => onSelectTab?.call(AppTabs.catalog),
-            icon: const Icon(
-              Icons.search_rounded,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const NotificationBell(),
         ],
       ),
     );

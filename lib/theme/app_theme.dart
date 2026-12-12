@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_tokens.dart';
@@ -102,6 +103,16 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: 'Roboto',
+      splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
       textTheme: textTheme,
       appBarTheme: const AppBarTheme(
         centerTitle: false,
@@ -223,24 +234,31 @@ abstract final class AppTheme {
         elevation: 8,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 64,
+        height: 66,
         backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primaryContainer,
-        elevation: 2,
+        indicatorShape: const StadiumBorder(),
+        elevation: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return textTheme.labelSmall?.copyWith(
+              fontSize: 11,
               color: AppColors.primary,
               fontWeight: FontWeight.w700,
             );
           }
-          return textTheme.labelSmall?.copyWith(color: AppColors.textSecondary);
+          return textTheme.labelSmall?.copyWith(
+            fontSize: 11,
+            color: AppColors.textSecondary,
+          );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.primary, size: 24);
+            return const IconThemeData(color: AppColors.primary, size: 22);
           }
-          return const IconThemeData(color: AppColors.textSecondary, size: 24);
+          return const IconThemeData(color: AppColors.textSecondary, size: 22);
         }),
       ),
       dividerTheme: const DividerThemeData(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_strings.dart';
+import '../core/app_tabs.dart';
 import '../shared/widgets/shared_widgets.dart';
 import '../theme/app_tokens.dart';
 import '../viewmodels/auth_view_model.dart';
@@ -17,7 +18,9 @@ import 'login_screen.dart';
 import 'safe_meet/my_meetups_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.onSelectTab});
+
+  final ValueChanged<int>? onSelectTab;
 
   /// FR-A03: ubah foto, nama, telepon, dan bio lewat `PUT /users/me`.
   void _openEditProfile(BuildContext context) {
@@ -139,12 +142,17 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Profil Saya'),
+        automaticallyImplyLeading: onSelectTab == null,
+        title: const Text(
+          'Profil Saya',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19),
+        ),
         backgroundColor: AppColors.surface,
         elevation: 0,
         actions: const [NotificationBell()],
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.lg,
@@ -242,33 +250,69 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Ringkasan Aktivitas Sirkular
+            // Ringkasan Aktivitas Sirkular (interaktif)
             AppCard(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
+                horizontal: AppSpacing.sm,
                 vertical: AppSpacing.md,
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildStatItem(
-                    '${context.watch<ItemViewModel>().myItems.where((i) => i.status == 'Available').length}',
-                    'Listing Aktif',
+                  Expanded(
+                    child: _buildStatItem(
+                      '${context.watch<ItemViewModel>().myItems.where((i) => i.status == 'Available').length}',
+                      'Listing Aktif',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyItemsScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   Container(width: 1, height: 36, color: AppColors.outline),
-                  _buildStatItem(
-                    '${handoverViewModel.completedProofs.length}',
-                    'Transaksi',
+                  Expanded(
+                    child: _buildStatItem(
+                      '${handoverViewModel.completedProofs.length}',
+                      'Transaksi',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RiwayatTransaksiScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   Container(width: 1, height: 36, color: AppColors.outline),
-                  _buildStatItem(
-                    '${handoverViewModel.confirmedMeetups.length}',
-                    'Meetup Aktif',
+                  Expanded(
+                    child: _buildStatItem(
+                      '${handoverViewModel.confirmedMeetups.length}',
+                      'Meetup Aktif',
+                      onTap: () {
+                        if (onSelectTab != null) {
+                          onSelectTab!(AppTabs.meetups);
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const MyMeetupsScreen(),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.xl),
+
+            _buildSectionLabel('AKTIVITAS & TRANSAKSI'),
+            const SizedBox(height: AppSpacing.sm),
 
             // Menu Transaksi & Layanan
             AppCard(
@@ -282,12 +326,16 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: 'Ajakan pertemuan COD yang dikirim & diterima',
                     color: AppColors.primary,
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MyMeetupsScreen(),
-                        ),
-                      );
+                      if (onSelectTab != null) {
+                        onSelectTab!(AppTabs.meetups);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyMeetupsScreen(),
+                          ),
+                        );
+                      }
                     },
                   ),
                   const Divider(indent: 56, color: AppColors.outline),
@@ -362,18 +410,25 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: 'Tawaran masuk dan keluar',
                     color: AppColors.accent,
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const BarterListScreen(),
-                        ),
-                      );
+                      if (onSelectTab != null) {
+                        onSelectTab!(AppTabs.barter);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const BarterListScreen(),
+                          ),
+                        );
+                      }
                     },
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.xl),
+
+            _buildSectionLabel('AKUN & KEAMANAN'),
+            const SizedBox(height: AppSpacing.sm),
 
             // Menu Pengaturan & Bantuan
             AppCard(
@@ -444,28 +499,57 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(String value, String label) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          textAlign: TextAlign.center,
+  Widget _buildSectionLabel(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: Text(
+          title,
           style: const TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w700,
             color: AppColors.textSecondary,
+            letterSpacing: 0.7,
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildStatItem(
+    String value,
+    String label, {
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadius.medium,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

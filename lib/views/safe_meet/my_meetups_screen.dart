@@ -7,14 +7,20 @@ import '../../services/meetup_repository.dart';
 import '../../shared/widgets/shared_widgets.dart';
 import '../../theme/app_tokens.dart';
 import '../../utils/formatters.dart';
+import '../handover/handover_meetup_list_screen.dart';
 import '../handover/qr_scanner_screen.dart';
 import '../handover/serah_terima_qr_screen.dart';
 import 'meetup_detail_screen.dart';
 import 'meetup_form_screen.dart';
+import 'safe_meet_directory_screen.dart';
 import '../../utils/error_message.dart';
 
 class MyMeetupsScreen extends StatefulWidget {
-  const MyMeetupsScreen({super.key});
+  const MyMeetupsScreen({super.key, this.isTabRoot = false});
+
+  /// True saat layar ini dipasang sebagai tab di [MainScreen] agar tidak
+  /// menampilkan tombol kembali yang membingungkan.
+  final bool isTabRoot;
 
   @override
   State<MyMeetupsScreen> createState() => _MyMeetupsScreenState();
@@ -160,33 +166,37 @@ class _MyMeetupsScreenState extends State<MyMeetupsScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.isTabRoot,
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text(
-          'Jadwal Pertemuan Saya',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          'Jadwal Pertemuan',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19),
         ),
         actions: [
           IconButton(
-            tooltip: 'Ganti Peran Uji (Peminat / Pemilik)',
-            icon: Icon(
-              _isViewingAsRequester
-                  ? Icons.person_pin_circle_rounded
-                  : Icons.store_mall_directory_rounded,
-              color: AppColors.primary,
-            ),
+            tooltip: 'Peta Titik Safe-Meet',
+            icon: const Icon(Icons.map_outlined, color: AppColors.primary),
             onPressed: () {
-              setState(() {
-                _isViewingAsRequester = !_isViewingAsRequester;
-              });
-              AppSnackBar.showInfo(
-                context,
-                _isViewingAsRequester
-                    ? 'Beralih ke sudut pandang: Peminat (Pengaju)'
-                    : 'Beralih ke sudut pandang: Pemilik Barang (Penerima)',
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const SafeMeetDirectoryScreen(),
+                ),
               );
             },
           ),
+          IconButton(
+            tooltip: 'Serah Terima QR',
+            icon: const Icon(Icons.qr_code_2_rounded, color: AppColors.primary),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const HandoverMeetupListScreen(),
+                ),
+              );
+            },
+          ),
+          const NotificationBell(),
         ],
         bottom: TabBar(
           controller: _tabController,
@@ -206,19 +216,110 @@ class _MyMeetupsScreenState extends State<MyMeetupsScreen>
           ],
         ),
       ),
-      body: ListenableBuilder(
-        listenable: _repository,
-        builder: (context, _) {
-          return TabBarView(
-            controller: _tabController,
+      body: Column(
+        children: [
+          // Pemilih peran yang jelas (Peminat vs Pemilik Barang)
+          Container(
+            color: AppColors.surface,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildRolePill(
+                    label: 'Sebagai Peminat',
+                    icon: Icons.person_outline_rounded,
+                    selected: _isViewingAsRequester,
+                    onTap: () => setState(() => _isViewingAsRequester = true),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: _buildRolePill(
+                    label: 'Sebagai Pemilik',
+                    icon: Icons.storefront_outlined,
+                    selected: !_isViewingAsRequester,
+                    onTap: () => setState(() => _isViewingAsRequester = false),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.outline),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _repository,
+              builder: (context, _) {
+                return TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildMeetupList(null),
+                    _buildMeetupList('Diajukan'),
+                    _buildMeetupList('Dikonfirmasi'),
+                    _buildMeetupList('Selesai', includeCancelled: true),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRolePill({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return AnimatedContainer(
+      duration: AppDurations.quick,
+      curve: AppDurations.inCurve,
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primaryContainer : AppColors.surfaceVariant,
+        borderRadius: AppRadius.pill,
+        border: Border.all(
+          color: selected ? AppColors.primary : Colors.transparent,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.pill,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildMeetupList(null),
-              _buildMeetupList('Diajukan'),
-              _buildMeetupList('Dikonfirmasi'),
-              _buildMeetupList('Selesai', includeCancelled: true),
+              Icon(
+                icon,
+                size: 16,
+                color: selected
+                    ? AppColors.onPrimaryContainer
+                    : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? AppColors.onPrimaryContainer
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
