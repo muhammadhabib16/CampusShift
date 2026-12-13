@@ -38,7 +38,6 @@ class _SplashScreenState extends State<SplashScreen>
     _openNextScreen();
   }
 
-  /// Setelah animasi, pengguna yang masih login langsung ke Beranda.
   Future<void> _openNextScreen() async {
     final results = await Future.wait([
       context.read<AuthViewModel>().restoreSession(),
@@ -75,21 +74,34 @@ class _SplashScreenState extends State<SplashScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 104,
-                      height: 104,
+                      width: 112,
+                      height: 112,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(28),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: Colors.white.withValues(alpha: 0.35),
                           width: 2.0,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.recycling_rounded,
-                          color: Colors.white,
-                          size: 56,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(26),
+                        child: Image.asset(
+                          'assets/images/app_logo.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Icon(
+                              Icons.recycling_rounded,
+                              color: Colors.white,
+                              size: 56,
+                            ),
+                          ),
                         ),
                       ),
                     ),

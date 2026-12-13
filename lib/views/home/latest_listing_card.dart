@@ -9,8 +9,6 @@ import '../barter/widgets/barter_item_selection_sheet.dart';
 import '../safe_meet/meetup_form_screen.dart';
 import 'category_style.dart';
 
-/// Kartu barang di bagian "Barang Terbaru". Mengetuknya membuka pilihan
-/// transaksi (pertemuan COD atau barter).
 class LatestListingCard extends StatelessWidget {
   const LatestListingCard({super.key, required this.listing});
 

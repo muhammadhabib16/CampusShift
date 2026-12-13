@@ -1,0 +1,108 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Versi rilis (contoh: v1.0.1)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-android:
+    name: Build & Publish APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Tentukan tag versi rilis
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Flutter (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Siapkan google-services.json (opsional via Secrets)
+        if: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 != '' }}
+        shell: bash
+        run: |
+          echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 --decode > android/app/google-services.json
+
+      - name: Siapkan Release Keystore (opsional via Secrets)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        shell: bash
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Install dependensi Flutter
+        run: flutter pub get
+
+      - name: Jalankan Unit & Widget Test
+        run: flutter test
+
+      - name: Build Universal APK (Release)
+        run: flutter build apk --release
+
+      - name: Build Split-per-ABI APK (Ringan untuk HP Android)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Siapkan artefak rilis
+        shell: bash
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          mkdir -p release-assets
+          cp build/app/outputs/flutter-apk/app-release.apk "release-assets/CampuShift-${TAG}-universal.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release-assets/CampuShift-${TAG}-arm64-v8a.apk"
+          (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: CampuShift ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          make_latest: true
+          body: |
+            ## CampuShift ${{ steps.version.outputs.tag }}
+
+            ### Cara Instalasi di Android
+            1. Unduh **`CampuShift-${{ steps.version.outputs.tag }}-arm64-v8a.apk`** (lebih ringan, untuk mayoritas HP Android modern) atau **`CampuShift-${{ steps.version.outputs.tag }}-universal.apk`** (semua tipe HP Android).
+            2. Buka file APK yang sudah diunduh.
+            3. Jika muncul izin *"Sumber tidak dikenal"* (*Install from Unknown Sources*), aktifkan lalu lanjutkan instalasi.
+            4. Jika muncul peringatan Google Play Protect, pilih **Tetap instal** (*Install anyway*).
+          files: |
+            release-assets/CampuShift-${{ steps.version.outputs.tag }}-arm64-v8a.apk
+            release-assets/CampuShift-${{ steps.version.outputs.tag }}-universal.apk
+            release-assets/SHA256SUMS.txt

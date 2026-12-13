@@ -16,8 +16,6 @@ import 'home/latest_listing_card.dart';
 import 'home/quick_actions.dart';
 import 'home/safe_meet_banner.dart';
 
-/// Beranda: menyusun bagian-bagian di folder `home/` menjadi satu halaman
-/// yang bersih, ringkas, dan dapat di-refresh.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.onSelectTab});
 
@@ -104,16 +102,12 @@ class HomeScreen extends StatelessWidget {
 
   static const String _allCategories = 'Semua Kategori';
 
-  /// Buka tab Katalog dengan filter kategori yang dipilih. Filter lain
-  /// (kata kunci, jenis, harga) direset agar hasilnya tidak tersaring
-  /// oleh pencarian sebelumnya.
   void _openCatalog(BuildContext context, {required String category}) {
     context.read<ItemViewModel?>()?.resetFilter(category: category);
     onSelectTab?.call(AppTabs.catalog);
   }
 }
 
-/// Satu bagian Beranda dengan margin samping standar.
 class _Section extends StatelessWidget {
   const _Section({
     required this.child,
@@ -136,7 +130,6 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// Daftar horizontal "Barang Terbaru" beserta state memuat, error, dan kosong.
 class _LatestListings extends StatelessWidget {
   const _LatestListings({required this.viewModel});
 

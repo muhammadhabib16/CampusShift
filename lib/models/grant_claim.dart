@@ -10,13 +10,13 @@ class GrantClaim {
   final String applicantName;
   final String applicantNim;
   final String applicantPhotoUrl;
-  final double? applicantReputation; // BR-29: Tampilkan nama, foto, dan skor reputasi pemohon
+  final double? applicantReputation;
   final int applicantReviewCount;
-  final String urgency; // Mendesak, Sedang, Rendah (FR-23)
-  final String justification; // 100 - 1.000 karakter (BR-27)
-  final String status; // Pending, Approved, Rejected, Cancelled, Completed (2.6)
-  final String? rejectionReason; // BR-30: Alasan penolakan singkat (opsional)
-  final String? meetupId; // Integrasi ke Modul 2 via ID
+  final String urgency;
+  final String justification;
+  final String status;
+  final String? rejectionReason;
+  final String? meetupId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -44,7 +44,6 @@ class GrantClaim {
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
 
-  // Getter kompatibilitas dengan kode versi lama
   String get claimId => id;
   String get grantId => itemId;
   String get grantTitle => itemTitle;
@@ -52,16 +51,12 @@ class GrantClaim {
   String get userName => applicantName;
   String get reason => justification;
 
-  // BR-28: Klaim aktif adalah klaim berstatus Pending atau Approved
   bool get isActiveClaim => status == 'Pending' || status == 'Approved';
 
-  // BR-32: Hanya klaim Pending yang dapat dihapus permanen atau disunting
   bool get canEditOrDelete => status == 'Pending';
 
-  // BR-31: Klaim Approved dapat dibatalkan sebelum serah terima
   bool get canCancelApproved => status == 'Approved';
 
-  // Bobot numerik urgensi untuk pengurutan antrean (BR-29: Mendesak -> Sedang -> Rendah)
   int get urgencyPriority {
     switch (urgency.toLowerCase()) {
       case 'mendesak':
@@ -76,14 +71,12 @@ class GrantClaim {
 
   String get reputationLabel {
     if (applicantReputation == null || applicantReviewCount == 0) {
-      return 'Belum ada ulasan'; // BR-25
+      return 'Belum ada ulasan';
     }
     return '${applicantReputation!.toStringAsFixed(1)} ★ ($applicantReviewCount ulasan)';
   }
 
   factory GrantClaim.fromJson(Map<String, dynamic> json) {
-    // Antrean donatur (`GET /items/:id/claims`) menyertakan objek `applicant`
-    // { id, name, nim, photo_url, reputation: { average, count } }.
     final applicant = json['applicant'] is Map
         ? Map<String, dynamic>.from(json['applicant'] as Map)
         : const <String, dynamic>{};

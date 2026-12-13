@@ -6,29 +6,17 @@ import '../utils/haversine.dart';
 import 'backend.dart';
 import '../utils/error_message.dart';
 
-/// Repository pertemuan Modul 2 — cache yang disinkronkan dengan backend.
-///
-/// - Login (ada JWT): [refresh] memuat `GET /safe-meet-points` dan
-///   `GET /meetups/me`; setiap aksi (ajukan, ubah, hapus, konfirmasi, tolak,
-///   batal) dikirim ke server lalu cache diperbarui. Layar tetap membaca data
-///   secara sinkron dari cache dan mendengarkan [notifyListeners].
-/// - Tanpa login (mode uji/demo): memakai data contoh in-memory.
 class MeetupRepository extends ChangeNotifier {
-  // Singleton pattern
   static final MeetupRepository _instance = MeetupRepository._internal();
   factory MeetupRepository() => _instance;
   MeetupRepository._internal();
 
-  // Pengguna yang sedang login. Diisi dari data login lewat [setCurrentUser];
-  // nilai bawaan dipakai pada mode uji tanpa server.
   static int currentUserId = 1;
   static String currentUserName = 'Bayu Mutawakkil';
   static String currentUserNim = '2411522023';
 
-  /// True setelah pengguna login: data contoh tidak lagi dipakai.
   static bool _loggedIn = false;
 
-  /// Dipanggil saat masuk ke halaman utama setelah login.
   static void setCurrentUser({
     required int id,
     required String name,
@@ -41,13 +29,11 @@ class MeetupRepository extends ChangeNotifier {
     _loggedIn = true;
     final repo = MeetupRepository();
     if (changedUser || !repo._onlineMode) {
-      // Buang data contoh / data akun sebelumnya; diisi ulang lewat refresh().
       repo._meetups.clear();
       repo._initialized = true;
     }
   }
 
-  // Seed Data Safe-Meet Points Resmi Kampus (FR-06 & BR-11)
   final List<SafeMeetPoint> _officialPoints = [
     SafeMeetPoint(
       id: 1,
@@ -134,14 +120,12 @@ class MeetupRepository extends ChangeNotifier {
     ),
   ];
 
-  // Cache pertemuan
   final List<Meetup> _meetups = [];
 
   bool _initialized = false;
   bool _onlineMode = false;
   bool _isRefreshing = false;
 
-  /// Pesan galat sinkronisasi terakhir (null bila berhasil).
   String? lastSyncError;
 
   bool get isOnlineMode => _onlineMode;
@@ -150,11 +134,10 @@ class MeetupRepository extends ChangeNotifier {
   void ensureInitialized() {
     if (_initialized) return;
     _initialized = true;
-    if (_loggedIn) return; // data asli dimuat lewat refresh()
+    if (_loggedIn) return;
 
     final now = DateTime.now();
 
-    // 1. Contoh Pertemuan Dikonfirmasi (AC-11 & FR-09 Buka Rute)
     _meetups.add(
       Meetup(
         id: 101,
@@ -169,7 +152,7 @@ class MeetupRepository extends ChangeNotifier {
         ownerId: 2,
         ownerName: 'Muhammad Racha',
         ownerNim: '2411522020',
-        safeMeetPoint: _officialPoints[1], // Perpustakaan Pusat
+        safeMeetPoint: _officialPoints[1],
         scheduledTime: now.add(const Duration(hours: 3)),
         notes:
             'Saya pakai jaket almamater biru, tunggu di dekat pintu masuk ya.',
@@ -179,7 +162,6 @@ class MeetupRepository extends ChangeNotifier {
       ),
     );
 
-    // 2. Contoh Pertemuan Diajukan (Bisa di-Ubah / di-Hapus oleh Peminat - FR-07, BR-13)
     _meetups.add(
       Meetup(
         id: 102,
@@ -194,7 +176,7 @@ class MeetupRepository extends ChangeNotifier {
         ownerId: 3,
         ownerName: 'Fadel Muhammad',
         ownerNim: '2411522029',
-        safeMeetPoint: _officialPoints[0], // Pos Satpam Gerbang Utama
+        safeMeetPoint: _officialPoints[0],
         scheduledTime: now.add(const Duration(days: 2, hours: 2)),
         notes: 'Mau cek engsel laptop stand-nya langsung di lokasi.',
         status: 'Diajukan',
@@ -203,7 +185,6 @@ class MeetupRepository extends ChangeNotifier {
       ),
     );
 
-    // 3. Contoh Ajakan Masuk dari Mahasiswa Lain (User sebagai Pemilik untuk demo Konfirmasi/Tolak FR-08 & AC-10)
     _meetups.add(
       Meetup(
         id: 103,
@@ -215,10 +196,10 @@ class MeetupRepository extends ChangeNotifier {
         requesterId: 4,
         requesterName: 'Ahmad Zaky',
         requesterNim: '2411522015',
-        ownerId: currentUserId, // Bayu sebagai pemilik
+        ownerId: currentUserId,
         ownerName: currentUserName,
         ownerNim: currentUserNim,
-        safeMeetPoint: _officialPoints[2], // Gedung Rektorat
+        safeMeetPoint: _officialPoints[2],
         scheduledTime: now.add(const Duration(hours: 5)),
         notes: 'Halo kak Bayu, saya mau ambil kamusnya sore ini.',
         status: 'Diajukan',
@@ -228,8 +209,6 @@ class MeetupRepository extends ChangeNotifier {
     );
   }
 
-  /// Sinkronisasi titik temu & pertemuan dari backend. Tidak melakukan apa pun
-  /// pada mode tanpa login.
   Future<void> refresh() async {
     if (!await Backend.isOnline()) return;
     if (_isRefreshing) return;
@@ -238,7 +217,6 @@ class MeetupRepository extends ChangeNotifier {
     _initialized = true;
     String? error;
 
-    // Dimuat terpisah: kegagalan satu endpoint tidak membatalkan yang lain.
     try {
       final points = Backend.list(
         await Backend.client.get('/safe-meet-points'),
@@ -272,15 +250,12 @@ class MeetupRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// ID titik temu yang benar-benar ada di server (null = belum dimuat).
   Set<int>? _serverPointIds;
 
   static const String noServerPointsMessage =
       'Daftar titik temu resmi belum tersedia. Coba lagi nanti atau hubungi '
       'admin CampuShift.';
 
-  /// Memastikan titik temu yang dipilih terdaftar di server sebelum dikirim,
-  /// agar pengguna mendapat pesan yang jelas alih-alih ditolak server.
   Future<void> _ensureServerPoint(SafeMeetPoint point) async {
     if (_serverPointIds == null) await refresh();
     final ids = _serverPointIds;
@@ -298,8 +273,6 @@ class MeetupRepository extends ChangeNotifier {
   static const String _connectionError =
       'Tidak dapat terhubung ke server. Periksa koneksi internet.';
 
-  /// Menjalankan aksi ke server; error diubah menjadi [ValidationException]
-  /// agar pesan dari backend tampil apa adanya di SnackBar.
   Future<Meetup> _remote(Future<dynamic> Function() call) async {
     try {
       final meetup = Meetup.fromJson(Backend.map(await call()));
@@ -320,7 +293,6 @@ class MeetupRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Ambil list Safe-Meet Point resmi yang terurut berdasarkan GPS (FR-06, BR-11, AC-07, AC-08)
   List<SafeMeetPoint> getSafeMeetPoints({double? userLat, double? userLng}) {
     ensureInitialized();
     return HaversineHelper.processAndSortPoints(
@@ -338,14 +310,12 @@ class MeetupRepository extends ChangeNotifier {
     );
   }
 
-  // Mengambil seluruh pertemuan dengan auto-expire check (BR-09)
   List<Meetup> getAllMeetups() {
     ensureInitialized();
     _checkOverdueMeetups();
     return List.unmodifiable(_meetups);
   }
 
-  // Filter pertemuan berdasarkan peran
   List<Meetup> getMeetupsAsRequester() {
     ensureInitialized();
     _checkOverdueMeetups();
@@ -358,8 +328,6 @@ class MeetupRepository extends ChangeNotifier {
     return _meetups.where((m) => m.ownerId == currentUserId).toList();
   }
 
-  /// Pertemuan Dikonfirmasi terdekat milik pengguna (sebagai peminat maupun
-  /// pemilik), untuk kartu serah terima di Beranda. Null bila tidak ada.
   Meetup? getNextConfirmedMeetup() {
     ensureInitialized();
     _checkOverdueMeetups();
@@ -386,13 +354,9 @@ class MeetupRepository extends ChangeNotifier {
     }
   }
 
-  // ==========================================
-  // CREATE MEETUP (FR-07.1, BR-07, BR-08)
-  // ==========================================
   ValidationResult validateMeetupTime(DateTime scheduledTime) {
     final now = DateTime.now();
 
-    // BR-07: Waktu pertemuan minimal 1 jam dari saat pengajuan (AC-09)
     final minTime = now.add(const Duration(hours: 1));
     if (scheduledTime.isBefore(minTime)) {
       final diffMinutes = scheduledTime.difference(now).inMinutes;
@@ -403,7 +367,6 @@ class MeetupRepository extends ChangeNotifier {
       );
     }
 
-    // BR-07: Maksimal 14 hari ke depan
     final maxTime = now.add(const Duration(days: 14));
     if (scheduledTime.isAfter(maxTime)) {
       return ValidationResult(
@@ -415,9 +378,6 @@ class MeetupRepository extends ChangeNotifier {
     return ValidationResult(isValid: true);
   }
 
-  /// Mengajukan pertemuan. Jalur ditentukan server dari referensi:
-  /// [dealId] (Barter, kesepakatan Locked), [claimId] (Hibah, klaim Approved),
-  /// atau [itemId] (Jual).
   Future<Meetup> createMeetup({
     required int itemId,
     required String itemTitle,
@@ -441,7 +401,6 @@ class MeetupRepository extends ChangeNotifier {
       );
     }
 
-    // Validasi Waktu (BR-07, AC-09)
     final timeValidation = validateMeetupTime(scheduledTime);
     if (!timeValidation.isValid) {
       throw ValidationException(timeValidation.message!);
@@ -467,7 +426,6 @@ class MeetupRepository extends ChangeNotifier {
       );
     }
 
-    // Validasi BR-08: 1 Peminat hanya dapat memiliki 1 pertemuan aktif untuk barang yang sama
     final hasActiveMeetup = _meetups.any(
       (m) =>
           m.itemId == itemId &&
@@ -514,10 +472,6 @@ class MeetupRepository extends ChangeNotifier {
     return newMeetup;
   }
 
-  // ==========================================
-  // UPDATE MEETUP (FR-07.3, BR-07, BR-13)
-  // Peminat mengubah waktu atau titik temu selama masih Diajukan
-  // ==========================================
   Future<Meetup> updateMeetup({
     required int id,
     required SafeMeetPoint newPoint,
@@ -549,21 +503,18 @@ class MeetupRepository extends ChangeNotifier {
 
     final existing = _meetups[index];
 
-    // Hanya boleh diubah saat masih Diajukan
     if (!existing.isDiajukan) {
       throw ValidationException(
         'Hanya ajakan berstatus "Diajukan" yang dapat diubah.',
       );
     }
 
-    // Hanya pembuat (requester) yang boleh mengubah
     if (existing.requesterId != currentUserId) {
       throw ValidationException(
         'Hanya peminat pembuat ajakan yang berhak mengubah jadwal.',
       );
     }
 
-    // Validasi waktu baru (BR-07)
     final timeValidation = validateMeetupTime(newScheduledTime);
     if (!timeValidation.isValid) {
       throw ValidationException(timeValidation.message!);
@@ -580,10 +531,6 @@ class MeetupRepository extends ChangeNotifier {
     return updated;
   }
 
-  // ==========================================
-  // DELETE MEETUP (FR-07.4, BR-13, AC-11)
-  // Peminat menghapus permanen ajakan yang masih Diajukan
-  // ==========================================
   Future<bool> deleteMeetup(int id) async {
     ensureInitialized();
 
@@ -603,7 +550,6 @@ class MeetupRepository extends ChangeNotifier {
 
     final target = _meetups[index];
 
-    // BR-13: Ajakan hanya dapat dihapus oleh Peminat pembuatnya dan hanya selama 'Diajukan'
     if (target.requesterId != currentUserId) {
       throw ValidationException(
         'Hanya peminat pembuat ajakan yang dapat menghapus ajakan ini.',
@@ -615,17 +561,11 @@ class MeetupRepository extends ChangeNotifier {
       );
     }
 
-    // Hapus permanen dari daftar (AC-11)
     _meetups.removeAt(index);
     notifyListeners();
     return true;
   }
 
-  // ==========================================
-  // CONFIRM MEETUP (FR-08, AC-10)
-  // Pemilik mengonfirmasi ajakan. Jalur Jual: barang menjadi Reserved,
-  // ajakan lain atas barang yang sama otomatis Dibatalkan.
-  // ==========================================
   Future<Meetup> confirmMeetup(int id) async {
     ensureInitialized();
 
@@ -633,7 +573,6 @@ class MeetupRepository extends ChangeNotifier {
       final confirmed = await _remote(
         () => Backend.client.put('/meetups/$id/confirm'),
       );
-      // Server membatalkan ajakan lain atas barang yang sama (AC-10).
       await refresh();
       return confirmed;
     }
@@ -643,20 +582,16 @@ class MeetupRepository extends ChangeNotifier {
 
     final target = _meetups[index];
 
-    // Pastikan user adalah pemilik barang
     if (target.ownerId != currentUserId &&
         target.requesterId == currentUserId) {
-      // Untuk kemudahan demo, izinkan konfirmasi bila sedang diuji
     }
 
-    // Update status pertemuan ini menjadi Dikonfirmasi
     final confirmed = target.copyWith(
       status: 'Dikonfirmasi',
       itemStatus: target.itemType == 'Jual' ? 'Reserved' : target.itemStatus,
     );
     _meetups[index] = confirmed;
 
-    // AC-10: Pada jalur Jual, batalkan otomatis ajakan lain atas barang yang sama
     if (target.itemType == 'Jual') {
       for (var i = 0; i < _meetups.length; i++) {
         if (_meetups[i].id != target.id &&
@@ -674,10 +609,6 @@ class MeetupRepository extends ChangeNotifier {
     return confirmed;
   }
 
-  // ==========================================
-  // REJECT MEETUP (FR-08)
-  // Pemilik menolak ajakan
-  // ==========================================
   Future<Meetup> rejectMeetup(
     int id, {
     String reason = 'Ditolak oleh pemilik barang',
@@ -704,11 +635,6 @@ class MeetupRepository extends ChangeNotifier {
     return rejected;
   }
 
-  // ==========================================
-  // CANCEL CONFIRMED MEETUP (FR-07.3, BR-10, AC-11)
-  // Salah satu pihak membatalkan pertemuan yang sudah Dikonfirmasi.
-  // Jalur Jual: barang kembali Available.
-  // ==========================================
   Future<Meetup> cancelMeetup(int id, {required String reason}) async {
     ensureInitialized();
 
@@ -729,7 +655,7 @@ class MeetupRepository extends ChangeNotifier {
       cancellationReason: reason,
       itemStatus: target.itemType == 'Jual'
           ? 'Available'
-          : target.itemStatus, // BR-10
+          : target.itemStatus,
     );
 
     _meetups[index] = cancelled;
@@ -737,14 +663,9 @@ class MeetupRepository extends ChangeNotifier {
     return cancelled;
   }
 
-  // ==========================================
-  // COMPLETE MEETUP (FR-18 & BR-23)
-  // Serah terima QR berhasil: pertemuan menjadi Selesai, barang menjadi Completed.
-  // ==========================================
   Future<Meetup> completeMeetup(int id) async {
     ensureInitialized();
 
-    // Mode server: status diubah oleh `POST /handover/verify`; cukup muat ulang.
     if (await Backend.isOnline()) {
       await refresh();
       final meetup = getMeetupById(id);
@@ -766,13 +687,8 @@ class MeetupRepository extends ChangeNotifier {
     return completed;
   }
 
-  // ==========================================
-  // BR-09: AUTO-EXPIRE SERVER SIMULATION
-  // Ajakan yang belum dikonfirmasi hingga waktu pertemuan terlewati
-  // dianggap Dibatalkan oleh server.
-  // ==========================================
   void _checkOverdueMeetups() {
-    if (_onlineMode) return; // server menjalankan BR-09 sendiri
+    if (_onlineMode) return;
     final now = DateTime.now();
     for (var i = 0; i < _meetups.length; i++) {
       final m = _meetups[i];

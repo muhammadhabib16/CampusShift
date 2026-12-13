@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Gaya visual status terpusat (Section 2.2 PRD CampuShift).
 class StatusStyle {
   const StatusStyle({
     required this.label,
@@ -14,11 +13,9 @@ class StatusStyle {
   final Color backgroundColor;
   final IconData icon;
 
-  /// Getter kompatibilitas mundur
   Color get color => textColor;
 }
 
-/// Pemetaan terpusat status ke label, warna teks, latar, dan ikon.
 abstract final class StatusStyles {
   static const StatusStyle available = StatusStyle(
     label: 'Tersedia',

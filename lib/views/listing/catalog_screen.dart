@@ -32,9 +32,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.dispose();
   }
 
-  /// Filter bisa diubah dari luar layar ini (mis. kartu Kategori Populer di
-  /// Beranda). Samakan isi kolom pencarian dan gulir chip kategori terpilih
-  /// agar terlihat.
   void _syncWithFilter(ItemViewModel viewModel) {
     if (_lastQuery != viewModel.searchQuery) {
       _lastQuery = viewModel.searchQuery;
@@ -98,7 +95,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         actions: [
-          // Tombol Barang Saya — sinkron dengan Profile "Listing Saya"
           IconButton(
             tooltip: 'Barang Saya',
             icon: const Icon(
@@ -122,7 +118,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
       body: Column(
         children: [
-          // Search Bar yang Menonjol di Atas (Section 5.2)
           Container(
             color: AppColors.surface,
             padding: const EdgeInsets.fromLTRB(
@@ -189,7 +184,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
           ),
 
-          // Horizontal Chips Kategori
           Container(
             color: AppColors.surface,
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -234,7 +228,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
           const Divider(height: 1, color: AppColors.outline),
 
-          // Grid View Katalog (3 Kondisi: Loading, Kosong, Error)
           Expanded(
             child: viewModel.isLoading
                 ? const LoadingState(label: 'Memuat katalog barang…')
@@ -437,7 +430,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 }
 
-// Widget Bottom Sheet Filter Sesuai PRD
 class FilterBottomSheet extends StatefulWidget {
   final ItemViewModel viewModel;
   const FilterBottomSheet({super.key, required this.viewModel});

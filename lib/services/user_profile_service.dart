@@ -3,9 +3,7 @@ import '../models/public_profile.dart';
 import 'backend.dart';
 import 'item_service.dart';
 
-/// Sumber data profil publik pengguna lain.
 class UserProfileService {
-  /// [fetchProfile] dan [fetchCatalog] dapat diganti pada pengujian.
   UserProfileService({
     Future<PublicProfile> Function(int userId)? fetchProfile,
     Future<List<ItemModel>> Function()? fetchCatalog,
@@ -22,8 +20,6 @@ class UserProfileService {
 
   Future<PublicProfile> getProfile(int userId) => _fetchProfile(userId);
 
-  /// Listing Available milik [userId]. Katalog server belum punya filter
-  /// pemilik, jadi disaring di aplikasi dari hasil katalog.
   Future<List<ItemModel>> getActiveListings(int userId) async {
     final items = await _fetchCatalog();
     return items

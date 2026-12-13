@@ -92,7 +92,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Koneksi kembali'), findsOneWidget);
 
-    // Strip hijau hilang sendiri setelah ±3 detik.
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     expect(find.textContaining('Koneksi kembali'), findsNothing);

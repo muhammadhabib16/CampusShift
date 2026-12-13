@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_tokens.dart';
 
-/// Kartu standar CampuShift: radius 16, border outline, bayangan tipis, dan ripple effect.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,

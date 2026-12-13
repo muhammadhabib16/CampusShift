@@ -8,9 +8,6 @@ import '../../services/meetup_repository.dart';
 import 'review_form_screen.dart';
 import '../../theme/app_tokens.dart';
 
-/// FR-18 [W]: Peminat memindai kode QR menggunakan kamera (mobile_scanner).
-/// Server memvalidasi token cocok, belum kedaluwarsa, belum dipakai, dan dipindai Peminat (BR-22).
-/// Jika valid, pertemuan menjadi Selesai dan barang Completed (BR-23).
 class QrScannerScreen extends StatefulWidget {
   final Meetup? targetMeetup;
 
@@ -32,7 +29,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   @override
   void initState() {
     super.initState();
-    _scannerUserId = MeetupRepository.currentUserId; // Default user context login (1: Bayu)
+    _scannerUserId = MeetupRepository.currentUserId;
   }
 
   @override
@@ -41,7 +38,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     super.dispose();
   }
 
-  /// Proses pemindaian kode QR (FR-18)
   Future<void> _handleBarcodeDetected(BarcodeCapture capture) async {
     if (_isProcessing) return;
     final barcodes = capture.barcodes;
@@ -57,9 +53,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     setState(() => _isProcessing = true);
     _scannerController.stop();
 
-    // Payload bisa berupa "TOKEN|MEETUP_ID" atau hanya "TOKEN"
     String tokenString = rawValue.trim();
-    // 0 = belum diketahui; server mencari pertemuan dari token (meetup_id opsional).
     int meetupId = widget.targetMeetup?.id ?? 0;
 
     if (rawValue.contains('|')) {
@@ -82,7 +76,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       final proof = vm.lastCompletedProof;
       _showSuccessDialog(proof);
     } else {
-      // Validasi Gagal (BR-22 & AC-21, AC-22)
       final errorMsg = result['message'] ?? 'Validasi QR gagal.';
       _showErrorDialog(errorMsg);
     }
@@ -191,7 +184,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      // Data dari bukti serah terima server; peminat mengulas pemilik.
                       builder: (_) => ReviewFormScreen(
                         meetupId: proof?.meetupId ?? widget.targetMeetup?.id ?? 0,
                         proofNumber: proof?.proofNumber ?? '-',
@@ -212,7 +204,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     );
   }
 
-  /// Dialog Input Manual Token (Sangat berguna untuk pengujian di emulator/desktop)
   Future<void> _showManualInputDialog() async {
     final textController = TextEditingController();
     final res = await showDialog<String>(
@@ -283,13 +274,11 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       ),
       body: Stack(
         children: [
-          // Kamera Pemindai (mobile_scanner)
           MobileScanner(
             controller: _scannerController,
             onDetect: _handleBarcodeDetected,
           ),
 
-          // Overlay Viewfinder
           Center(
             child: Container(
               width: 250,
@@ -301,7 +290,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             ),
           ),
 
-          // Petunjuk Pemindaian
           Positioned(
             bottom: 40,
             left: 20,

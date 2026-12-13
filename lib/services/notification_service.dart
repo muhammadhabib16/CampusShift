@@ -9,7 +9,6 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   static Future<void> init() async {
-    // Hindari error jika dijalankan di Web (Chrome) atau lingkungan test
     if (kIsWeb) return;
 
     try {
@@ -26,14 +25,11 @@ class NotificationService {
 
       await _notificationsPlugin.initialize(settings: initSettings);
     } catch (_) {
-      // Abaikan bila platform tidak mendukung plugin notifikasi lokal
     }
   }
 
-  /// Batas umur listing tanpa pembaruan sebelum diingatkan (FR-05).
   static const Duration staleAfter = Duration(days: 14);
 
-  /// Listing Available yang terakhir dibuat/disunting >= 14 hari lalu.
   static List<ItemModel> staleListings(List<ItemModel> items, {DateTime? now}) {
     final reference = now ?? DateTime.now();
     return items
@@ -46,9 +42,6 @@ class NotificationService {
         .toList();
   }
 
-  /// FR-05 Stale Alert: dipanggil setiap data "Barang Saya" dimuat. Satu
-  /// notifikasi per listing per periode pembaruan (tidak berulang setiap buka
-  /// aplikasi); menyunting listing memulai periode 14 hari yang baru.
   static Future<void> checkStaleListings(List<ItemModel> items) async {
     if (kIsWeb) return;
     final stale = staleListings(items);
@@ -86,7 +79,6 @@ class NotificationService {
         await prefs.setBool(key, true);
       }
     } catch (_) {
-      // Abaikan bila platform/plugin tidak tersedia (mis. widget test).
     }
   }
 }

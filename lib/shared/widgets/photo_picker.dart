@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_tokens.dart';
 
-/// Grid pemilih foto standar CampuShift untuk 2–3 foto barang (BR-01, Section 4.3).
 class PhotoPickerGrid extends StatelessWidget {
   const PhotoPickerGrid({
     super.key,
@@ -100,7 +99,6 @@ class PhotoPickerGrid extends StatelessWidget {
                 );
               }
 
-              // Tombol Tambah Foto
               return InkWell(
                 onTap: onPick,
                 borderRadius: AppRadius.medium,

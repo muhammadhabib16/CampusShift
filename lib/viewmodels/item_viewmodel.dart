@@ -31,7 +31,6 @@ class ItemViewModel extends ChangeNotifier {
   double get minPrice => _minPrice;
   double get maxPrice => _maxPrice;
 
-  // FETCH KATALOG
   Future<void> fetchCatalog() async {
     _isLoading = true;
     _errorMessage = '';
@@ -77,7 +76,6 @@ class ItemViewModel extends ChangeNotifier {
       if (!matchTitle && !matchDesc) return false;
     }
 
-    // Barang Hibah selalu gratis (Rp 0), sehingga lolos filter batas harga
     if (item.listingType == 'Hibah') return true;
 
     if (_maxPrice < defaultMaxPrice && item.price > _maxPrice) {
@@ -101,8 +99,6 @@ class ItemViewModel extends ChangeNotifier {
     fetchCatalog();
   }
 
-  /// Mengembalikan semua filter ke bawaan. [category] opsional dipakai saat
-  /// membuka Katalog dari kartu Kategori Populer di Beranda.
   void resetFilter({String category = 'Semua Kategori'}) {
     _searchQuery = '';
     _selectedCategory = category;
@@ -112,7 +108,6 @@ class ItemViewModel extends ChangeNotifier {
     fetchCatalog();
   }
 
-  // TAMBAH LISTING
   Future<bool> addListing(Map<String, dynamic> data, List<File> images) async {
     _isLoading = true;
     _errorMessage = '';
@@ -133,15 +128,12 @@ class ItemViewModel extends ChangeNotifier {
     return success;
   }
 
-  // FETCH BARANG SAYA
   Future<void> fetchMyItems() async {
     _isLoading = true;
     _errorMessage = '';
     notifyListeners();
     try {
       _myItems = await ItemService.getMyItems();
-      // FR-05: Stale Alert untuk listing Available yang 14 hari tidak
-      // disunting (berbasis sinkronisasi saat data dimuat).
       NotificationService.checkStaleListings(_myItems);
     } catch (e) {
       _errorMessage = errorMessageOf(e);
@@ -151,7 +143,6 @@ class ItemViewModel extends ChangeNotifier {
     }
   }
 
-  // UBAH STATUS (ARSIPKAN / AKTIFKAN)
   Future<bool> changeItemStatus(String id, String newStatus) async {
     _isLoading = true;
     _errorMessage = '';
@@ -174,7 +165,6 @@ class ItemViewModel extends ChangeNotifier {
     }
   }
 
-  // HAPUS PERMANEN
   Future<bool> deleteMyItem(String id) async {
     _isLoading = true;
     _errorMessage = '';
@@ -193,7 +183,6 @@ class ItemViewModel extends ChangeNotifier {
     }
   }
 
-  // EDIT LISTING
   Future<bool> updateListing(
     String id,
     Map<String, dynamic> data,

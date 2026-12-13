@@ -3,10 +3,6 @@ import '../models/barter_item.dart';
 import 'backend.dart';
 import 'item_service.dart';
 
-/// Sumber data Modul 3 (Barter) — `be-campusshift/src/routes/barter.routes.js`.
-///
-/// Saat pengguna login, semua data dibaca/ditulis ke `/api/barters`.
-/// Data contoh di bawah hanya dipakai pada mode tanpa login (demo & widget test).
 class BarterService {
   static const BarterItem _calculator = BarterItem(
     id: 'item-1',
@@ -106,8 +102,6 @@ class BarterService {
     ),
   ];
 
-  /// Barang milik pengguna yang berstatus Available (BR-14).
-  /// Mode server: listing Jual milik sendiri yang Available (`GET /items/me`).
   Future<List<BarterItem>> getMyActiveItems() async {
     if (await Backend.isOnline()) {
       final items = await ItemService.getMyItems();
@@ -128,14 +122,11 @@ class BarterService {
     return List.of(_myActiveItems);
   }
 
-  /// Barang milik orang lain yang sedang ditawar. Mode server: null — barang
-  /// target ditetapkan dari layar detail barang lewat `setTargetItem`.
   Future<BarterItem?> getTargetItem() async {
     if (await Backend.isOnline()) return null;
     return _targetItem;
   }
 
-  /// Daftar tawaran barter pengguna (dikirim maupun diterima).
   Future<List<BarterDeal>> getMyDeals() async {
     if (await Backend.isOnline()) {
       return Backend.list(await Backend.client.get('/barters/me'))
@@ -145,10 +136,6 @@ class BarterService {
     return List.of(_deals);
   }
 
-  /// Mengirim tawaran barter (status awal Pending).
-  ///
-  /// BR-16: top-up dibayar Pengaju (Sender) bila barang target lebih mahal,
-  /// selain itu dibayar Penerima (Receiver).
   Future<void> submitProposal({
     required BarterItem offeredItem,
     required BarterItem targetItem,
@@ -174,19 +161,15 @@ class BarterService {
       );
       return;
     }
-    // Mode demo: simulasi waktu tunggu server.
     await Future.delayed(const Duration(seconds: 2));
   }
 
-  /// Menekan "Setuju & Kunci Kesepakatan" dari sisi pengguna (dual-confirmation).
-  /// Server mengunci kesepakatan bila mitra juga sudah mengonfirmasi.
   Future<BarterDeal> confirmDeal(BarterDeal deal) async {
     if (await Backend.isOnline()) {
       return BarterDeal.fromJson(
         Backend.map(await Backend.client.post('/barters/${deal.id}/confirm')),
       );
     }
-    // Mode demo: simulasi waktu tunggu server.
     await Future.delayed(const Duration(seconds: 1));
     return deal.copyWith(
       myConfirmed: true,
@@ -194,7 +177,6 @@ class BarterService {
     );
   }
 
-  /// Penerima menolak tawaran (FR-12).
   Future<BarterDeal> rejectDeal(BarterDeal deal, {String? reason}) async {
     if (await Backend.isOnline()) {
       return BarterDeal.fromJson(
@@ -209,9 +191,6 @@ class BarterService {
     return deal.copyWith(status: 'Ditolak');
   }
 
-  /// Membatalkan tawaran yang sudah ditanggapi / kesepakatan Terkunci.
-  /// Tawaran Pending yang belum ditanggapi ditarik (dihapus) sesuai BR-20.
-  /// Mengembalikan null bila tawaran dihapus.
   Future<BarterDeal?> cancelDeal(BarterDeal deal, {String? reason}) async {
     if (await Backend.isOnline()) {
       if (deal.canDelete == true) {

@@ -72,7 +72,6 @@ void main() {
     ));
 
     expect(viewModel.targetItem?.name, 'Kursi Lipat Kos');
-    // Kalkulator (Rp 195.000) lebih mahal dari target, jadi tidak perlu top-up.
     expect(viewModel.priceDifference, 75000 - 195000);
     expect(viewModel.suggestedTopUp, 0);
   });
@@ -90,7 +89,6 @@ void main() {
       expect(detail.meetupId, meetup.id.toString());
       expect(detail.itemName, meetup.itemTitle);
       expect(detail.locationTitle, meetup.safeMeetPoint.name);
-      // Pengguna adalah peminat pada data contoh, jadi mitranya pemilik barang.
       expect(detail.partnerName, meetup.ownerName);
     });
 

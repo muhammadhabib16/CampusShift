@@ -3,16 +3,6 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
-/// Status koneksi aplikasi untuk banner offline.
-///
-/// Dua sumber digabung:
-/// 1. `connectivity_plus`: tahu cepat bila Wi-Fi / data seluler mati.
-/// 2. Hasil request ke server ([ApiClient.guardNetwork] memanggil
-///    [reportNetworkFailure] / [reportOnline]): menangkap kasus terhubung ke
-///    Wi-Fi tetapi tidak ada internet, atau server tidak dapat dijangkau.
-///
-/// Saat status berubah dari offline ke online, [onReconnect] dipanggil agar
-/// layar memuat ulang data.
 class ConnectivityService extends ChangeNotifier {
   ConnectivityService._();
   static final ConnectivityService instance = ConnectivityService._();
@@ -23,16 +13,12 @@ class ConnectivityService extends ChangeNotifier {
   StreamSubscription<List<ConnectivityResult>>? _sub;
   Timer? _reconnectedTimer;
 
-  /// Dipanggil sekali setiap kali koneksi kembali (diisi oleh MainScreen).
   VoidCallback? onReconnect;
 
   bool get isOffline => _isOffline;
 
-  /// True selama beberapa detik setelah koneksi kembali (banner hijau).
   bool get justReconnected => _justReconnected;
 
-  /// Mulai memantau jaringan perangkat. Aman di Web / widget test: kegagalan
-  /// plugin diabaikan dan status hanya diperbarui dari hasil request.
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
@@ -50,10 +36,8 @@ class ConnectivityService extends ChangeNotifier {
     _setOffline(!hasNetwork);
   }
 
-  /// Request ke server gagal karena jaringan (timeout, DNS, socket).
   void reportNetworkFailure() => _setOffline(true);
 
-  /// Request ke server mendapat respons (apa pun status HTTP-nya).
   void reportOnline() => _setOffline(false);
 
   void _setOffline(bool offline) {

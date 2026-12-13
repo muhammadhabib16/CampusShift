@@ -6,9 +6,6 @@ import '../models/user.dart';
 import '../services/auth_service.dart';
 import '../services/push_service.dart';
 
-/// State dan logika autentikasi (Modul Pendukung). View splash, login,
-/// registrasi, beranda, dan profil memakai ViewModel ini alih-alih memanggil
-/// AuthService langsung.
 class AuthViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _message;
@@ -17,29 +14,22 @@ class AuthViewModel extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
 
-  /// Pesan terakhir untuk ditampilkan ke pengguna (sukses maupun gagal).
   String? get message => _message;
 
-  /// Pengguna yang sedang login; null bila belum login (atau mode uji debug).
   User? get currentUser => _currentUser;
 
-  /// Token JWT untuk header `Authorization` pada service modul lain.
   String? get token => _token;
 
-  /// Nama untuk sapaan di layar; memakai label umum bila data belum ada.
   String get displayName {
     final name = _currentUser?.fullName ?? '';
     return name.isEmpty ? 'Mahasiswa' : name;
   }
 
-  /// Memeriksa token tersimpan saat aplikasi dibuka (splash).
-  /// Mengembalikan true bila pengguna masih login.
   Future<bool> restoreSession() async {
     final loggedIn = await AuthService.isLoggedIn();
     _currentUser = loggedIn ? await AuthService.getCurrentUser() : null;
     _token = loggedIn ? await AuthService.getToken() : null;
     notifyListeners();
-    // Token FCM bisa berubah selama aplikasi tertutup; daftarkan ulang tanpa menahan splash.
     if (loggedIn) unawaited(PushService.registerDevice());
     return loggedIn;
   }
@@ -90,7 +80,6 @@ class AuthViewModel extends ChangeNotifier {
       return false;
     }
 
-    // BR-A1: server hanya menerima domain @student.unand.ac.id.
     if (!trimmedEmail.endsWith('@student.unand.ac.id')) {
       _message = 'Pendaftaran saat ini khusus mahasiswa Universitas Andalas (@student.unand.ac.id)';
       notifyListeners();
@@ -103,7 +92,6 @@ class AuthViewModel extends ChangeNotifier {
       return false;
     }
 
-    // BR-A2: minimal 8 karakter dengan kombinasi huruf dan angka.
     if (password.length < 8 ||
         !RegExp(r'[A-Za-z]').hasMatch(password) ||
         !RegExp(r'\d').hasMatch(password)) {
@@ -127,8 +115,6 @@ class AuthViewModel extends ChangeNotifier {
     return success;
   }
 
-  /// Memuat profil terbaru dari server (nama, telepon) tanpa mengganggu UI
-  /// bila gagal — data tersimpan tetap dipakai.
   Future<void> refreshProfile() async {
     if (_token == null) return;
     try {
@@ -174,9 +160,7 @@ class AuthViewModel extends ChangeNotifier {
     return result['success'] == true;
   }
 
-  /// Menghapus token dan data pengguna yang tersimpan di perangkat.
   Future<void> logout() async {
-    // Hapus token FCM dari backend selagi JWT masih ada.
     await PushService.unregisterDevice();
     await AuthService.logout();
     _message = null;

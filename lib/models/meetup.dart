@@ -9,7 +9,7 @@ class Meetup {
   final String itemTitle;
   final String itemCategory;
   final String itemPrice;
-  final String itemType; // 'Jual', 'Barter', 'Hibah'
+  final String itemType;
   final int requesterId;
   final String requesterName;
   final String requesterNim;
@@ -19,13 +19,13 @@ class Meetup {
   SafeMeetPoint safeMeetPoint;
   DateTime scheduledTime;
   String notes;
-  String status; // 'Diajukan', 'Dikonfirmasi', 'Dibatalkan', 'Selesai'
+  String status;
   final DateTime createdAt;
   String? cancelledBy;
   String? cancellationReason;
-  String itemStatus; // 'Available', 'Reserved', 'Completed'
-  final int? dealId; // jalur Barter (Modul 3)
-  final int? claimId; // jalur Hibah (Modul 5)
+  String itemStatus;
+  final int? dealId;
+  final int? claimId;
 
   Meetup({
     required this.id,
@@ -72,7 +72,6 @@ class Meetup {
     return '$dateStr WIB';
   }
 
-  // Clone with modified values for immutable update flow
   Meetup copyWith({
     SafeMeetPoint? safeMeetPoint,
     DateTime? scheduledTime,
@@ -108,8 +107,6 @@ class Meetup {
     );
   }
 
-  /// Membaca `serializeMeetup` dari backend. `item_price` dari server berupa
-  /// angka (Rupiah) sedangkan data lokal menyimpan teks terformat.
   factory Meetup.fromJson(Map<String, dynamic> json) {
     int toInt(dynamic v) => v is int ? v : int.tryParse('${v ?? ''}') ?? 0;
     int? toIntOrNull(dynamic v) => v == null ? null : int.tryParse('$v');

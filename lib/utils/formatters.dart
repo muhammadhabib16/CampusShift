@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 
-/// Mengubah angka menjadi format Rupiah konsisten, contoh: 55000 -> "Rp55.000".
 String formatRupiah(int amount) {
   final isNegative = amount < 0;
   final digits = amount.abs().toString();
@@ -14,10 +13,6 @@ String formatRupiah(int amount) {
   return '${isNegative ? '-' : ''}Rp$buffer';
 }
 
-/// Menampilkan jarak sesuai BR-11:
-/// Di bawah 1.000 m tampil dalam meter (misal: "450 m"),
-/// Di atas 1.000 m tampil dalam km dengan 1 desimal (misal: "1,2 km"),
-/// Jika null/invalid tampil "—".
 String formatJarak(double? meter) {
   if (meter == null || meter.isNaN || meter.isInfinite || meter < 0) {
     return '—';
@@ -29,24 +24,20 @@ String formatJarak(double? meter) {
   return '$km km';
 }
 
-/// Format tanggal absolut berbahasa Indonesia dalam zona tampilan WIB (e.g., "12 Nov 2026, 13.00 WIB").
 String formatTanggalWib(DateTime value) {
   final local = value.toLocal();
   final formatted = DateFormat("dd MMM yyyy, HH.mm", 'id_ID').format(local);
   return '$formatted WIB';
 }
 
-/// Alias pendek formatTanggal
 String formatTanggal(DateTime value) => formatTanggalWib(value);
 
-/// Format waktu relatif ramah Indonesia ("5 menit lalu", "Besok, 13.00", dll).
 String formatWaktuRelatif(DateTime value) {
   final now = DateTime.now();
   final local = value.toLocal();
   final diff = now.difference(local);
 
   if (diff.isNegative) {
-    // Tanggal di masa depan
     final futureDiff = local.difference(now);
     if (futureDiff.inDays == 0 && local.day == now.day) {
       return 'Hari ini, ${DateFormat('HH.mm', 'id_ID').format(local)} WIB';
@@ -70,7 +61,6 @@ String formatWaktuRelatif(DateTime value) {
   }
 }
 
-/// Format skor reputasi & ulasan, contoh: "4,5 (12 ulasan)" atau "Belum ada ulasan" jika kosong.
 String formatSkor(double? rating, [int? reviewCount]) {
   if (rating == null || rating <= 0) {
     return 'Belum ada ulasan';
@@ -82,7 +72,6 @@ String formatSkor(double? rating, [int? reviewCount]) {
   return '$scoreStr ($reviewCount ulasan)';
 }
 
-/// Kompatibilitas mundur
 String formatRating(double rating, {int? reviewCount}) {
   return formatSkor(rating, reviewCount);
 }

@@ -9,8 +9,8 @@ class HandoverTokenModel {
   final DateTime issuedAt;
   final DateTime expiresAt;
   final DateTime? usedAt;
-  final String status; // 'active', 'expired', 'used', 'cancelled'
-  final String? proofNumber; // Nomor bukti unik (BR-24)
+  final String status;
+  final String? proofNumber;
 
   HandoverTokenModel({
     required this.tokenId,
@@ -43,7 +43,7 @@ class HandoverTokenModel {
   }
 
   double get progressRatio {
-    const totalDurationSeconds = 300.0; // 5 menit = 300 detik (FR-17)
+    const totalDurationSeconds = 300.0;
     final remaining = remainingSeconds.toDouble();
     return (remaining / totalDurationSeconds).clamp(0.0, 1.0);
   }
@@ -109,16 +109,14 @@ class MeetupDetailModel {
   final String locationSub;
   final String scheduledDate;
   final String scheduledTime;
-  final String status; // 'Dikonfirmasi', 'Selesai', 'Dibatalkan'
+  final String status;
 
-  // Item details
   final String itemName;
   final String itemCategory;
   final String itemGrade;
   final String itemPrice;
   final String? itemImageUrl;
 
-  // Partner / Buyer details
   final String partnerName;
   final String partnerNim;
   final String partnerFaculty;
@@ -146,9 +144,6 @@ class MeetupDetailModel {
     this.isPartnerVerified = true,
   });
 
-  /// Data serah terima dari pertemuan Modul 2. [viewerId] adalah pengguna
-  /// yang membuka layar; mitranya adalah pihak lain dalam pertemuan.
-  /// Rating dan jumlah transaksi mitra belum tersedia dari Modul 2.
   factory MeetupDetailModel.fromMeetup(Meetup meetup, {required int viewerId}) {
     final viewerIsRequester = meetup.requesterId == viewerId;
     final scheduled = meetup.scheduledTime;

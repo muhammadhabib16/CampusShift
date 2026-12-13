@@ -5,11 +5,6 @@ import '../../services/backend.dart';
 import '../../services/connectivity_service.dart';
 import '../../theme/app_tokens.dart';
 
-/// Strip status koneksi di atas navigasi bawah.
-///
-/// - Offline: strip gelap "Kamu sedang offline" + tombol Coba Lagi.
-/// - Baru kembali online: strip hijau selama ±3 detik.
-/// - Online normal: tidak tampil (tinggi 0).
 class OfflineBanner extends StatefulWidget {
   const OfflineBanner({super.key});
 
@@ -23,10 +18,8 @@ class _OfflineBannerState extends State<OfflineBanner> {
   Future<void> _retry() async {
     setState(() => _checking = true);
     try {
-      // Respons apa pun dari server menandakan online (lihat guardNetwork).
       await Backend.client.get('/health');
     } catch (_) {
-      // Status offline/online sudah diperbarui oleh ApiClient.guardNetwork.
     }
     if (mounted) setState(() => _checking = false);
   }

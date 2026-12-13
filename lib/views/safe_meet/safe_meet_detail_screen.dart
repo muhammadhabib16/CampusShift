@@ -31,7 +31,6 @@ class SafeMeetDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          // Header Card dengan Thumbnail Peta
           Container(
             height: 180,
             decoration: BoxDecoration(
@@ -82,7 +81,6 @@ class SafeMeetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Judul dan Kategori
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
@@ -160,7 +158,6 @@ class SafeMeetDetailScreen extends StatelessWidget {
                 ),
                 const Divider(height: 24, color: AppColors.outline),
 
-                // Indikator Jarak Haversine
                 Row(
                   children: [
                     const Icon(
@@ -191,7 +188,6 @@ class SafeMeetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Detail Operasional & Patokan
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
@@ -265,7 +261,6 @@ class SafeMeetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          // Tombol Buka Rute Google Maps (FR-09 & AC-12)
           AppSecondaryButton(
             label: 'Buka Rute Navigasi Google Maps',
             icon: Icons.directions_rounded,
@@ -293,13 +288,10 @@ class SafeMeetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Tombol Ajukan Pertemuan di Sini
           AppPrimaryButton(
             label: 'Ajukan Pertemuan di Titik Ini',
             icon: Icons.calendar_month_rounded,
             onPressed: () {
-              // Pertemuan selalu terikat pada satu barang. Mode server:
-              // pilih barang dari Katalog terlebih dahulu.
               if (MeetupRepository().isOnlineMode) {
                 AppSnackBar.showInfo(
                   context,

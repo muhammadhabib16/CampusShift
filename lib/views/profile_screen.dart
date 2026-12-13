@@ -22,14 +22,12 @@ class ProfileScreen extends StatelessWidget {
 
   final ValueChanged<int>? onSelectTab;
 
-  /// FR-A03: ubah foto, nama, telepon, dan bio lewat `PUT /users/me`.
   void _openEditProfile(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const EditProfileScreen()),
     );
   }
 
-  /// FR-A04: ganti kata sandi lewat `PUT /users/me/password`.
   Future<void> _showChangePasswordDialog(BuildContext context) async {
     final auth = context.read<AuthViewModel>();
     final currentController = TextEditingController();
@@ -159,7 +157,6 @@ class ProfileScreen extends StatelessWidget {
         ),
         child: Column(
           children: [
-            // Kartu Identitas Profil (AvatarWithName & Reputasi)
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
@@ -208,7 +205,6 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   const Divider(color: AppColors.outline),
                   const SizedBox(height: AppSpacing.md),
-                  // Baris Skor Reputasi (FR-20.2 & BR-25)
                   InkWell(
                     onTap: () {
                       Navigator.push(
@@ -250,7 +246,6 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Ringkasan Aktivitas Sirkular (interaktif)
             AppCard(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
@@ -314,7 +309,6 @@ class ProfileScreen extends StatelessWidget {
             _buildSectionLabel('AKTIVITAS & TRANSAKSI'),
             const SizedBox(height: AppSpacing.sm),
 
-            // Menu Transaksi & Layanan
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -430,7 +424,6 @@ class ProfileScreen extends StatelessWidget {
             _buildSectionLabel('AKUN & KEAMANAN'),
             const SizedBox(height: AppSpacing.sm),
 
-            // Menu Pengaturan & Bantuan
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -485,7 +478,6 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
 
-            // Tombol Keluar (Destruktif dengan ConfirmDialog)
             AppSecondaryButton(
               label: 'Keluar dari Akun',
               icon: Icons.logout_rounded,

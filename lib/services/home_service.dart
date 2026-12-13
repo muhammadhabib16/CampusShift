@@ -3,14 +3,7 @@ import '../models/listing_summary.dart';
 import 'backend.dart';
 import 'item_service.dart';
 
-/// Sumber data Beranda: listing Available terbaru dari API Modul 1
-/// (`GET /api/items`).
-///
-/// Pengguna login: data server apa adanya (kosong berarti belum ada listing;
-/// gagal dimuat dilaporkan sebagai error). Data contoh di bawah hanya untuk
-/// mode demo tanpa login, agar barang fiktif tidak bisa diajukan ke server.
 class HomeService {
-  /// [fetchItems] dan [isOnline] dapat diganti pada pengujian.
   HomeService({
     Future<List<ItemModel>> Function()? fetchItems,
     Future<bool> Function()? isOnline,
@@ -71,7 +64,6 @@ class HomeService {
     ),
   ];
 
-  /// Listing Available terbaru untuk ditampilkan di Beranda.
   Future<List<ListingSummary>> getLatestListings() async {
     if (await _isOnline()) {
       final items = await _fetchItems().timeout(_timeout);
@@ -91,7 +83,6 @@ class HomeService {
           .toList();
       if (available.isNotEmpty) return available;
     } catch (_) {
-      // API listing belum tersedia; lanjut ke data contoh.
     }
     return List.of(_latestListings);
   }

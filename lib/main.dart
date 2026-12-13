@@ -23,18 +23,11 @@ import 'views/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Format tanggal Indonesia untuk jadwal pertemuan (Modul 2).
   await initializeDateFormatting('id_ID', null);
-  // Inisialisasi notifikasi lokal (Modul 1).
   await NotificationService.init();
-  // Push notification FCM untuk event dari pengguna lain (pertemuan, barter, klaim).
-  // Token perangkat didaftarkan oleh AuthViewModel setelah login/pemulihan sesi.
   await PushService.init();
-  // Pantau status jaringan untuk banner offline.
   await ConnectivityService.instance.init();
   runApp(
-    // ViewModel didaftarkan di atas MaterialApp agar dapat diakses semua layar.
-    // Modul lain menambahkan ViewModel-nya di daftar ini.
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
@@ -48,12 +41,9 @@ void main() async {
         ChangeNotifierProvider(
           create: (_) => BarterViewModel(BarterService())..loadInitialData(),
         ),
-        // Modul 5 (Hibah & Klaim)
         ChangeNotifierProvider(create: (_) => SocialGrantViewModel()),
         ChangeNotifierProvider(create: (_) => GrantClaimViewModel()),
-        // Kotak masuk notifikasi (ikon lonceng di app bar)
         ChangeNotifierProvider(create: (_) => NotificationCenter()),
-        // Status koneksi (banner offline). Singleton, jadi pakai .value.
         ChangeNotifierProvider.value(value: ConnectivityService.instance),
       ],
       child: const MainApp(),

@@ -9,8 +9,6 @@ import '../../theme/app_tokens.dart';
 import '../handover/serah_terima_qr_screen.dart';
 import '../safe_meet/my_meetups_screen.dart';
 
-/// Kartu pertemuan terkonfirmasi terdekat dengan desain bersih dan pintasan
-/// langsung ke sesi QR serah terima atau jadwal pertemuan.
 class ActiveMeetupCard extends StatelessWidget {
   const ActiveMeetupCard({super.key, this.onSelectTab});
 

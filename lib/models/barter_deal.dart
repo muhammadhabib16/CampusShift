@@ -2,8 +2,6 @@ import 'package:intl/intl.dart';
 
 import 'barter_item.dart';
 
-/// Tawaran barter milik pengguna (Modul 3), dilihat dari sisi pengguna:
-/// [myItem] adalah barang milik sendiri, [partnerItem] barang milik mitra.
 class BarterDeal {
   final String id;
   final int partnerUserId;
@@ -13,15 +11,13 @@ class BarterDeal {
   final int cashTopUp;
   final bool topUpPaidByMe;
   final bool
-  isSentByMe; // true: tab Dikirim (Pengaju), false: tab Diterima (Penerima)
+  isSentByMe;
   final String
-  status; // Menunggu, Negosiasi, Terkunci, Ditolak, Dibatalkan, Selesai
+  status;
   final bool myConfirmed;
   final bool partnerConfirmed;
   final String dateLabel;
 
-  /// Aksi yang diizinkan server (`can_*` pada serializeBarter). Null pada
-  /// data contoh lokal — ViewModel lalu memakai aturan bawaan.
   final bool? canConfirm;
   final bool? canReject;
   final bool? canCancel;
@@ -71,8 +67,6 @@ class BarterDeal {
     );
   }
 
-  /// Membaca `serializeBarter` dari backend. Status yang dipakai UI adalah
-  /// label Indonesia (`status_label`: Menunggu, Negosiasi, Terkunci, ...).
   factory BarterDeal.fromJson(Map<String, dynamic> json) {
     String dateLabel = (json['date_label'] ?? '').toString();
     if (dateLabel.isEmpty) {

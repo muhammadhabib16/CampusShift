@@ -15,7 +15,6 @@ class BarterItemSelectionSheet extends StatelessWidget {
   static void show(BuildContext context, {BarterItem? target}) {
     final viewModel = context.read<BarterViewModel>();
     if (target != null) viewModel.setTargetItem(target);
-    // Barang milik sendiri yang masih Available (BR-14) dari server.
     viewModel.refreshMyItems();
     showModalBottomSheet(
       context: context,

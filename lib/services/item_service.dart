@@ -13,19 +13,15 @@ class ItemService {
   static String get baseUrl => '${ApiConfig.baseUrl}/items';
   static const Duration _timeout = Duration(seconds: 10);
 
-  /// Unggah foto butuh waktu lebih lama dari request biasa.
   static const Duration _uploadTimeout = Duration(seconds: 90);
 
-  /// Batas ukuran per foto di server (multer, BR-03).
   static const int _maxPhotoBytes = 5 * 1024 * 1024;
 
-  // Helper untuk mengambil token
   static Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('jwt_token');
   }
 
-  // Helper untuk menyiapkan header request
   static Map<String, String> _headers(String? token) {
     return {
       'Content-Type': 'application/json',
@@ -33,7 +29,6 @@ class ItemService {
     };
   }
 
-  // Helper untuk menangani error dari respon API
   static void _handleError(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) return;
     String message = 'Terjadi kesalahan (${response.statusCode})';
@@ -59,7 +54,6 @@ class ItemService {
     return type;
   }
 
-  // GET /items (Katalog dengan Filter)
   static Future<List<ItemModel>> getCatalog({
     String? search,
     String? category,
@@ -106,7 +100,6 @@ class ItemService {
         .toList();
   }
 
-  // GET /items/me (Barang Saya)
   static Future<List<ItemModel>> getMyItems() async {
     final token = await _getToken();
     final response = await ApiClient.guardNetwork(
@@ -123,15 +116,12 @@ class ItemService {
         .toList();
   }
 
-  // Helper Multipart Request (POST / PUT dengan file gambar)
   static Future<bool> _sendMultipart(
     String method,
     String url,
     Map<String, dynamic> data,
     List<File> imageFiles,
   ) async {
-    // Server memutus koneksi (connection reset) bila satu foto > 5 MB,
-    // sehingga pesan errornya tidak sampai ke aplikasi. Periksa lebih dulu.
     for (var i = 0; i < imageFiles.length; i++) {
       final size = await imageFiles[i].length();
       if (size > _maxPhotoBytes) {
@@ -176,7 +166,6 @@ class ItemService {
     return true;
   }
 
-  // POST /items (Tambah Listing)
   static Future<bool> createListing(
     Map<String, dynamic> data,
     List<File> imageFiles,
@@ -184,7 +173,6 @@ class ItemService {
     return _sendMultipart('POST', baseUrl, data, imageFiles);
   }
 
-  // PUT /items/:id (Update Listing)
   static Future<bool> updateListing(
     String id,
     Map<String, dynamic> data,
@@ -193,7 +181,6 @@ class ItemService {
     return _sendMultipart('PUT', '$baseUrl/$id', data, imageFiles);
   }
 
-  // PUT /items/:id/archive (Arsipkan)
   static Future<bool> archiveListing(String id) async {
     final token = await _getToken();
     final response = await ApiClient.guardNetwork(
@@ -205,7 +192,6 @@ class ItemService {
     return true;
   }
 
-  // PUT /items/:id/activate (Aktifkan)
   static Future<bool> activateListing(String id) async {
     final token = await _getToken();
     final response = await ApiClient.guardNetwork(
@@ -217,7 +203,6 @@ class ItemService {
     return true;
   }
 
-  // DELETE /items/:id (Hapus Permanen)
   static Future<bool> deleteListing(String id) async {
     final token = await _getToken();
     final response = await ApiClient.guardNetwork(

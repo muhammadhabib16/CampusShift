@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Palet warna terpusat CampuShift sesuai PRD v1.3 & Pedoman Desain.
 abstract final class AppColors {
   static const Color primary = Color(0xFF0F766E);
   static const Color onPrimary = Color(0xFFFFFFFF);
@@ -26,7 +25,6 @@ abstract final class AppColors {
   static const Color successContainer = Color(0xFFDCFCE7);
 }
 
-/// Skala jarak (spacing) terpusat CampuShift.
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -37,7 +35,6 @@ abstract final class AppSpacing {
   static const double xxl = 32;
 }
 
-/// Skala radius sudut (border radius) terpusat CampuShift.
 abstract final class AppRadius {
   static const BorderRadius small = BorderRadius.all(Radius.circular(8));
   static const BorderRadius medium = BorderRadius.all(Radius.circular(12));
@@ -50,19 +47,17 @@ abstract final class AppRadius {
   static const double pillValue = 999.0;
 }
 
-/// Elevasi dan bayangan tipis konsisten (NFR-03).
 abstract final class AppElevation {
   static const double card = 0;
   static const List<BoxShadow> softShadow = [
     BoxShadow(
-      color: Color(0x0F0F172A), // 6% opacity
+      color: Color(0x0F0F172A),
       blurRadius: 12,
       offset: Offset(0, 4),
     ),
   ];
 }
 
-/// Durasi animasi standar (Motion section 2.5).
 abstract final class AppDurations {
   static const Duration quick = Duration(milliseconds: 200);
   static const Duration screen = Duration(milliseconds: 300);

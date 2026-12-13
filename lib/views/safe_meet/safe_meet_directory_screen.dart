@@ -51,7 +51,7 @@ class _SafeMeetDirectoryScreenState extends State<SafeMeetDirectoryScreen> {
 
   Future<void> _initData() async {
     _loadPoints();
-    await _repository.refresh(); // titik temu resmi dari server
+    await _repository.refresh();
     if (!mounted) return;
     _loadPoints();
     final syncError = _repository.lastSyncError;
@@ -241,7 +241,6 @@ class _SafeMeetDirectoryScreenState extends State<SafeMeetDirectoryScreen> {
               ),
             ),
 
-          // Search Bar & Filter Kategori
           Container(
             color: AppColors.surface,
             padding: const EdgeInsets.fromLTRB(
@@ -328,7 +327,6 @@ class _SafeMeetDirectoryScreenState extends State<SafeMeetDirectoryScreen> {
           ),
           const Divider(height: 1, color: AppColors.outline),
 
-          // Area Tampilan Peta atau Daftar
           Expanded(
             child: _isLoadingGps
                 ? const LoadingState(label: 'Mendeteksi posisi GPS…')
@@ -419,7 +417,6 @@ class _SafeMeetDirectoryScreenState extends State<SafeMeetDirectoryScreen> {
           ],
         ),
 
-        // Floating Control Buttons
         Positioned(
           bottom: 20,
           right: 16,
@@ -449,7 +446,6 @@ class _SafeMeetDirectoryScreenState extends State<SafeMeetDirectoryScreen> {
           ),
         ),
 
-        // Map Legend Indicator
         Positioned(
           top: 12,
           left: 16,

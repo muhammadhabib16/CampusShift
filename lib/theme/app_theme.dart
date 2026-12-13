@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'app_tokens.dart';
 
-/// Tema Material 3 terpusat CampuShift.
 abstract final class AppTheme {
   static ColorScheme get colorScheme => const ColorScheme(
     brightness: Brightness.light,

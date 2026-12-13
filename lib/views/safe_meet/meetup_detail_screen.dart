@@ -50,7 +50,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
     });
   }
 
-  /// BR-10 / AC-10: status barang hanya berubah pada jalur Jual.
   bool get _isJualPath => (_meetup?.itemType ?? 'Jual') == 'Jual';
 
   Future<void> _handleCancel() async {
@@ -85,7 +84,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
     }
   }
 
-  /// BR-13: hanya Peminat pembuat ajakan yang dapat menghapus ajakan Diajukan.
   Future<void> _handleDelete() async {
     final confirmed = await showConfirmDialog(
       context,
@@ -112,7 +110,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
     }
   }
 
-  /// FR-08: Pemilik menolak ajakan (status Ditolak, bukan dihapus).
   Future<void> _handleReject() async {
     final confirmed = await showConfirmDialog(
       context,
@@ -188,7 +185,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          // Banner Status Utama
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
@@ -279,7 +275,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Detail Waktu & Lokasi Safe-Meet Point
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
@@ -416,7 +411,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Banner Sesi QR Serah Terima (Jika Dikonfirmasi)
           if (meetup.isDikonfirmasi) ...[
             StepBanner(
               title: 'Pertemuan Siap Dilaksanakan',
@@ -463,7 +457,6 @@ class _MeetupDetailScreenState extends State<MeetupDetailScreen> {
             const SizedBox(height: AppSpacing.md),
           ],
 
-          // Tombol Aksi Konfirmasi / Batalkan
           if (meetup.isDiajukan && isOwner) ...[
             AppPrimaryButton(
               label: 'Konfirmasi Jadwal Pertemuan',

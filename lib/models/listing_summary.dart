@@ -1,19 +1,16 @@
 import 'item_model.dart';
 
-/// Ringkasan listing untuk bagian "Barang Terbaru" di Beranda.
-/// Dibentuk dari listing Modul 1 ([ItemModel]) lewat [ListingSummary.fromItem].
 class ListingSummary {
   final String id;
   final String title;
   final String
-  category; // Buku & Referensi, Furnitur Kos, Elektronik, Alat Perkuliahan
+  category;
   final String faculty;
   final int price;
   final int ownerId;
   final String ownerName;
-  final String condition; // Baru, Sangat Baik, Baik, Cukup
+  final String condition;
 
-  /// Foto pertama listing (null bila tidak ada; kartu menampilkan ikon kategori).
   final String? photoUrl;
 
   const ListingSummary({
@@ -28,8 +25,6 @@ class ListingSummary {
     this.photoUrl,
   });
 
-  /// Listing Modul 1 belum membawa data fakultas, jadi baris kedua kartu
-  /// menampilkan kondisi barang.
   factory ListingSummary.fromItem(ItemModel item) {
     return ListingSummary(
       id: item.id,

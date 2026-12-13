@@ -8,7 +8,6 @@ import '../shared/widgets/shared_widgets.dart';
 import '../theme/app_tokens.dart';
 import '../viewmodels/auth_view_model.dart';
 
-/// Ubah profil: foto (kamera/galeri), nama, nomor telepon, dan bio.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 

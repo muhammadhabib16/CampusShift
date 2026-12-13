@@ -1,6 +1,3 @@
-/// Model Ulasan dan Rating Reputasi (FR-20, BR-25, BR-26).
-/// Ulasan bersifat permanen dan tidak dapat dihapus oleh siapa pun (AC-25).
-/// Pemberi ulasan hanya dapat menyunting ulasan 1 kali dalam 7 hari (AC-24).
 class ReviewModel {
   final String id;
   final int meetupId;
@@ -10,13 +7,12 @@ class ReviewModel {
   final String reviewerNim;
   final int targetUserId;
   final String targetUserName;
-  final int rating; // 1 s/d 5 (wajib diisi, BR-25)
-  final String comment; // Maks 500 karakter (BR-25)
+  final int rating;
+  final String comment;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final bool isEdited; // Ditandai "Diedit" jika sudah disunting (BR-26)
+  final bool isEdited;
 
-  /// `can_edit` dari server (null pada data lokal).
   final bool? serverCanEdit;
 
   ReviewModel({
@@ -36,7 +32,6 @@ class ReviewModel {
     this.serverCanEdit,
   });
 
-  /// Membaca `serializeReview` dari backend.
   factory ReviewModel.fromServer(
     Map<String, dynamic> json, {
     String proofNumber = '',
@@ -62,7 +57,6 @@ class ReviewModel {
     );
   }
 
-  /// Validasi izin sunting: hanya jika belum pernah disunting dan dalam 7 hari (BR-26)
   bool get canEdit {
     if (serverCanEdit != null) return serverCanEdit!;
     if (isEdited) return false;

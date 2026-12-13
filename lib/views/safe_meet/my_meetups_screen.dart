@@ -18,8 +18,6 @@ import '../../utils/error_message.dart';
 class MyMeetupsScreen extends StatefulWidget {
   const MyMeetupsScreen({super.key, this.isTabRoot = false});
 
-  /// True saat layar ini dipasang sebagai tab di [MainScreen] agar tidak
-  /// menampilkan tombol kembali yang membingungkan.
   final bool isTabRoot;
 
   @override
@@ -78,7 +76,6 @@ class _MyMeetupsScreenState extends State<MyMeetupsScreen>
     }
   }
 
-  /// FR-08: Pemilik menolak ajakan (status Ditolak).
   Future<void> _handleReject(Meetup meetup) async {
     final confirmed = await showConfirmDialog(
       context,
@@ -218,7 +215,6 @@ class _MyMeetupsScreenState extends State<MyMeetupsScreen>
       ),
       body: Column(
         children: [
-          // Pemilih peran yang jelas (Peminat vs Pemilik Barang)
           Container(
             color: AppColors.surface,
             padding: const EdgeInsets.fromLTRB(
@@ -413,7 +409,6 @@ class _MyMeetupsScreenState extends State<MyMeetupsScreen>
           ),
           const Divider(height: 20, color: AppColors.outline),
 
-          // Waktu dan Lokasi
           Row(
             children: [
               const Icon(
@@ -456,7 +451,6 @@ class _MyMeetupsScreenState extends State<MyMeetupsScreen>
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Baris Aksi
           Row(
             children: [
               Expanded(

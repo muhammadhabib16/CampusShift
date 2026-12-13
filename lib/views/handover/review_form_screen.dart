@@ -6,10 +6,6 @@ import '../../viewmodels/handover_view_model.dart';
 import '../../services/meetup_repository.dart';
 import '../../theme/app_tokens.dart';
 
-/// FR-20 [W]: Memberi dan menyunting ulasan reputasi mitra transaksi.
-/// Create: Rating 1-5 bintang wajib, komentar maks 500 karakter (BR-25).
-/// Update: Hanya 1 kali dalam 7 hari setelah dibuat, diberi tanda "Diedit" (BR-26, AC-24).
-/// Ulasan TIDAK DAPAT DIHAPUS oleh siapa pun (BR-26, AC-25).
 class ReviewFormScreen extends StatefulWidget {
   final int meetupId;
   final String proofNumber;
@@ -89,7 +85,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
     }
 
     if (_isEditMode) {
-      // Validasi BR-26 & AC-24 sebelum update
       if (_activeReview != null && !_activeReview!.canEdit) {
         showDialog(
           context: context,
@@ -130,7 +125,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
         );
       }
     } else {
-      // Create Review baru (FR-20.1)
       final res = await vm.submitReview(
         meetupId: widget.meetupId,
         proofNumber: widget.proofNumber,
@@ -181,7 +175,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header Info Mitra
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -212,7 +205,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Rating Stars Picker
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -255,7 +247,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Komentar Ulasan
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -296,7 +287,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Catatan Aturan Bisnis Ulasan (BR-26 & AC-25)
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -320,7 +310,6 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
             ),
             const SizedBox(height: 24),
 
-            // Tombol Simpan
             SizedBox(
               height: 48,
               child: ElevatedButton(

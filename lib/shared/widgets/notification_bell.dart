@@ -5,7 +5,6 @@ import '../../services/notification_center.dart';
 import '../../theme/app_tokens.dart';
 import '../../views/notifications_screen.dart';
 
-/// Ikon lonceng di app bar dengan badge jumlah notifikasi belum dibaca.
 class NotificationBell extends StatelessWidget {
   const NotificationBell({super.key, this.color = AppColors.textSecondary});
 
@@ -13,7 +12,6 @@ class NotificationBell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Aman bila provider belum dipasang (mis. widget test layar tunggal).
     final unread = context.select<NotificationCenter?, int>(
       (c) => c?.unreadCount ?? 0,
     );

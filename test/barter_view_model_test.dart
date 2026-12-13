@@ -33,11 +33,10 @@ void main() {
     });
 
     test('selisih harga dan saran top-up mengikuti barang yang dipilih', () {
-      // Default: Kalkulator (195.000) vs Buku (250.000)
       expect(viewModel.priceDifference, 55000);
       expect(viewModel.suggestedTopUp, 55000);
 
-      viewModel.selectItem(1); // iPad Case 45.000
+      viewModel.selectItem(1);
       expect(viewModel.selectedItem?.name, 'iPad Air 4 Case Navy Blue');
       expect(viewModel.priceDifference, 205000);
     });
@@ -72,7 +71,6 @@ void main() {
     });
 
     test('konfirmasi kedua mengunci kesepakatan (dual-confirmation)', () async {
-      // deal-2: mitra sudah konfirmasi, pengguna belum
       expect(viewModel.canConfirm(viewModel.dealById('deal-2')!), isTrue);
       expect(await viewModel.confirmDeal('deal-2'), isTrue);
 
@@ -83,8 +81,8 @@ void main() {
     });
 
     test('konfirmasi tidak dapat diberikan dua kali atau pada tawaran selesai', () async {
-      expect(await viewModel.confirmDeal('deal-1'), isFalse); // sudah konfirmasi
-      expect(await viewModel.confirmDeal('deal-3'), isFalse); // Selesai
+      expect(await viewModel.confirmDeal('deal-1'), isFalse);
+      expect(await viewModel.confirmDeal('deal-3'), isFalse);
       expect(await viewModel.confirmDeal('tidak-ada'), isFalse);
     });
   });

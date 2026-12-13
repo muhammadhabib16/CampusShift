@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_tokens.dart';
 
-/// Label, ikon, dan warna tiap kategori listing di Beranda.
 class CategoryStyle {
   final String label;
   final IconData icon;
@@ -10,13 +9,10 @@ class CategoryStyle {
   final Color iconColor;
   const CategoryStyle(this.label, this.icon, this.bgColor, this.iconColor);
 
-  /// Gaya untuk [category]; kategori tak dikenal memakai gaya "Lainnya".
   static CategoryStyle of(String category) =>
       homeCategoryStyles[category] ?? _fallbackCategoryStyle;
 }
 
-/// Key = nilai kategori resmi (mis. "Alat Perkuliahan"); label hanya
-/// untuk tampilan ("Alat Kuliah").
 const Map<String, CategoryStyle> homeCategoryStyles = {
   'Buku & Referensi': CategoryStyle(
     'Buku & Referensi',

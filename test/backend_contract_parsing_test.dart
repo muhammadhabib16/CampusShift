@@ -6,9 +6,6 @@ import 'package:campusshift/models/meetup.dart';
 import 'package:campusshift/models/review_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Bentuk JSON mengikuti `be-campusshift/src/utils/serializers.js` dan
-/// `handover.controller.js#serializeProof`. Bila backend mengubah format,
-/// test ini yang pertama gagal.
 void main() {
   test('Kategori & kondisi listing sama dengan constants.js backend', () {
     expect(ListingOptions.categories, [
@@ -18,7 +15,6 @@ void main() {
       'Alat Perkuliahan',
     ]);
     expect(ListingOptions.conditions, ['Baru', 'Sangat Baik', 'Baik', 'Cukup']);
-    // Data lama berlabel deskriptif dinormalisasi ke nilai resmi.
     expect(ListingOptions.normalizeCondition('Sangat Baik (Grade A)'), 'Sangat Baik');
     expect(ListingOptions.normalizeCondition('Baik (Grade B)'), 'Baik');
     expect(ListingOptions.normalizeCategory('Elektronik & Gadget'), 'Elektronik');
@@ -67,7 +63,7 @@ void main() {
     expect(meetup.claimId, isNull);
     expect(meetup.isDitolak, isTrue);
     expect(meetup.safeMeetPoint.operationalHours, isNotEmpty);
-    expect(meetup.scheduledTime.isUtc, isFalse); // dikonversi ke waktu lokal
+    expect(meetup.scheduledTime.isUtc, isFalse);
   });
 
   test('BarterDeal.fromJson memakai status_label dan flag can_*', () {

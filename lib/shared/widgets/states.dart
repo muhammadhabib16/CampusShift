@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/app_strings.dart';
 import '../../theme/app_tokens.dart';
 
-/// State kosong standar CampuShift: ikon besar dalam lingkaran primaryContainer,
-/// judul, deskripsi, dan aksi opsional (Section 2.6 & 4.3).
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -87,7 +85,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// State error standar CampuShift: pesan jelas dengan tombol "Coba Lagi" (PRD 2.10).
 class ErrorState extends StatelessWidget {
   const ErrorState({
     super.key,
@@ -170,7 +167,6 @@ class ErrorState extends StatelessWidget {
   }
 }
 
-/// State loading terpusat: indikator tengah untuk layar tunggal atau skeleton shimmer.
 class LoadingState extends StatelessWidget {
   const LoadingState({super.key, this.label = 'Memuat data…'});
 
@@ -207,7 +203,6 @@ class LoadingState extends StatelessWidget {
   }
 }
 
-/// Shimmer placeholder kotak untuk skeleton loading daftar.
 class ShimmerBox extends StatefulWidget {
   const ShimmerBox({
     super.key,

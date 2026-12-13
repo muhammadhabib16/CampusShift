@@ -3,8 +3,6 @@ import 'package:campusshift/models/social_grant.dart';
 import 'package:campusshift/services/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Bentuk JSON mengikuti `be-campusshift/src/utils/serializers.js`
-/// (serializeItem & serializeClaim) dan `claim.controller.js#getItemClaims`.
 void main() {
   test('ApiClient.unwrap mengambil isi data dari envelope backend', () {
     expect(ApiClient.unwrap({'success': true, 'data': [1, 2]}), [1, 2]);

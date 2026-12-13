@@ -8,7 +8,6 @@ import '../utils/formatters.dart';
 import 'safe_meet/meetup_detail_screen.dart';
 import '../core/app_tabs.dart';
 
-/// Kotak masuk notifikasi: pertemuan, barter, dan klaim hibah.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 

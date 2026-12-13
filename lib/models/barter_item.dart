@@ -1,14 +1,10 @@
-/// Barang yang dapat ditukar dalam barter (Modul 3).
-///
-/// Model hanya menyimpan data. Tampilan seperti ikon dan warna kondisi
-/// ditentukan di lapisan View.
 class BarterItem {
   final String id;
   final String name;
   final int price;
   final String
-  category; // Buku & Referensi, Furnitur Kos, Elektronik, Alat Perkuliahan
-  final String condition; // Baru, Sangat Baik, Baik, Cukup
+  category;
+  final String condition;
   final String? photoUrl;
 
   const BarterItem({

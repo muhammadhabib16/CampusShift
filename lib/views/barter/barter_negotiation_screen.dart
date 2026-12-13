@@ -85,7 +85,6 @@ class _BarterNegotiationScreenState extends State<BarterNegotiationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Banner Langkah Berikutnya (Section 4.3)
               const StepBanner(
                 title: 'Sesuaikan Tawaran Pertukaran',
                 description: 'Tambahkan cash top-up jika terdapat selisih nilai barang agar kedua belah pihak merasa adil.',
@@ -93,7 +92,6 @@ class _BarterNegotiationScreenState extends State<BarterNegotiationScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
 
-              // Kartu Komparasi Dua Barang Berdampingan (Section 5.4)
               AppCard(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
@@ -140,7 +138,6 @@ class _BarterNegotiationScreenState extends State<BarterNegotiationScreen> {
                       ],
                     ),
                     const Divider(height: 24, color: AppColors.outline),
-                    // Baris Selisih Nilai Barang
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -170,7 +167,6 @@ class _BarterNegotiationScreenState extends State<BarterNegotiationScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
 
-              // Input Cash Top-Up
               AppCard(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(

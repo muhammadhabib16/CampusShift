@@ -15,9 +15,6 @@ import 'riwayat_transaksi_screen.dart';
 import '../../shared/widgets/user_link.dart';
 import '../../theme/app_tokens.dart';
 
-/// FR-17 [W]: Pemilik Barang dapat mengelola sesi QR serah terima pada pertemuan berstatus Dikonfirmasi.
-/// 1. Create: Menampilkan QR; server membuat token acak sekali pakai yang berlaku 5 menit dan diperbarui otomatis saat kedaluwarsa.
-/// 2. Delete: Membatalkan sesi QR yang sedang aktif; token dihapus dari server sehingga QR langsung tidak berlaku (BR-21).
 class SerahTerimaQrScreen extends StatefulWidget {
   final Meetup? meetup;
   final MeetupDetailModel? meetupDetail;
@@ -42,10 +39,8 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
   void initState() {
     super.initState();
 
-    // Mengambil meetup dari parameter atau mencari meetup berstatus Dikonfirmasi di MeetupRepository
     final repo = MeetupRepository();
     repo.ensureInitialized();
-    // FR-17: hanya pemilik barang yang menampilkan QR.
     final confirmed = repo
         .getAllMeetups()
         .where(
@@ -111,10 +106,7 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
     super.dispose();
   }
 
-  /// Inisialisasi pembuatan sesi QR (FR-17.1)
   Future<void> _initSession() async {
-    // Mode server: pertemuan contoh tidak ada di backend, jadi jangan
-    // membuat sesi QR untuknya.
     if (MeetupRepository().isOnlineMode &&
         (!_hasRealMeetup ||
             _meetup.ownerId != MeetupRepository.currentUserId)) {
@@ -136,7 +128,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
     _countdownTimer?.cancel();
     _pollingTimer?.cancel();
 
-    // 1. Timer Countdown per detik (FR-17.1)
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       final vm = context.read<HandoverViewModel>();
@@ -148,11 +139,10 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
         timer.cancel();
         _onTokenExpired();
       } else {
-        setState(() {}); // Re-render countdown text & progress
+        setState(() {});
       }
     });
 
-    // 2. Polling per 3 detik untuk deteksi otomatis pemindaian mitra (FR-21)
     _pollingTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
       if (!mounted) return;
       final vm = context.read<HandoverViewModel>();
@@ -169,7 +159,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
     });
   }
 
-  /// FR-17.1: QR diperbarui otomatis saat kedaluwarsa (5 menit)
   void _onTokenExpired() {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -202,7 +191,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
     });
   }
 
-  /// FR-17.2: Delete / Batalkan Sesi QR yang Sedang Aktif
   Future<void> _handleCancelSession() async {
     final vm = context.read<HandoverViewModel>();
     final token = vm.activeToken;
@@ -279,7 +267,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
     }
   }
 
-  /// Dialog Sukses Serah Terima (FR-21)
   void _showSuccessDialog() {
     final vm = context.read<HandoverViewModel>();
     final proof = vm.lastCompletedProof;
@@ -372,7 +359,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
               child: ElevatedButton.icon(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  // Buka layar review untuk peminat (FR-20)
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
@@ -421,10 +407,7 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
     );
   }
 
-  /// Sheet Pengujian UAT & Demonstrasi (UAT-07 & UAT-08)
   void _openTestingModal() {
-    // Token mode server dibuat & diverifikasi backend; simulasi lokal tidak
-    // berlaku. Gunakan HP kedua (Peminat) untuk memindai QR.
     if (MeetupRepository().isOnlineMode) {
       AppSnackBar.showInfo(
         context,
@@ -541,19 +524,15 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. KARTU TITIK TEMU KAMPUS RESMI
                   _buildSafeMeetPointCard(),
                   const SizedBox(height: 14),
 
-                  // 2. KARTU BARANG & MITRA PEMINAT
                   _buildItemAndPartnerCard(),
                   const SizedBox(height: 14),
 
-                  // 3. KARTU SESI QR UTAMA (CORE FR-17)
                   _buildQrSessionCard(token, isCancelled),
                   const SizedBox(height: 16),
 
-                  // 4. PROTOKOL SERAH TERIMA AMAN MAHASISWA
                   _buildSafetyProtocolCard(),
                   const SizedBox(height: 24),
                 ],
@@ -853,7 +832,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
           ),
           const SizedBox(height: 16),
 
-          // Tampilan QR Code
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -882,7 +860,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
           ),
           const SizedBox(height: 16),
 
-          // Token Text & Salin
           InkWell(
             onTap: () {
               if (token != null) {
@@ -926,7 +903,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
           ),
           const SizedBox(height: 16),
 
-          // Countdown Timer 5 Menit (FR-17.1)
           Column(
             children: [
               Row(
@@ -969,7 +945,6 @@ class _SerahTerimaQrScreenState extends State<SerahTerimaQrScreen>
           ),
           const SizedBox(height: 20),
 
-          // Tombol Batalkan Sesi QR (FR-17.2 Delete)
           OutlinedButton.icon(
             onPressed: _handleCancelSession,
             icon: const Icon(

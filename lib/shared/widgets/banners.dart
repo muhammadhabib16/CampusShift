@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_tokens.dart';
 
-/// Header seksi dengan judul dan aksi kanan opsional (Section 4.3).
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -58,7 +57,6 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// Banner "Langkah Berikutnya" dengan latar primaryContainer dan ikon accent (Section 4.3).
 class StepBanner extends StatelessWidget {
   const StepBanner({
     super.key,

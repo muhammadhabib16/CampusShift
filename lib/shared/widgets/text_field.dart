@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_tokens.dart';
 
-/// Field input teks standar CampuShift dengan label di atas, helper text, error text,
-/// ikon awalan/akhiran, dan penghitung karakter terpusat (BR-01, BR-27).
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,

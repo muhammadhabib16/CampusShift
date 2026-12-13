@@ -377,8 +377,6 @@ class _DaftarDetailKlaimScreenState extends State<DaftarDetailKlaimScreen>
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
-                        // Modul 2: jadwal pengambilan hibah memakai claim_id;
-                        // server menentukan barang & donatur dari klaim.
                         Navigator.push(
                           context,
                           MaterialPageRoute(

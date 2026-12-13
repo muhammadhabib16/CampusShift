@@ -11,7 +11,6 @@ import 'riwayat_transaksi_screen.dart';
 import '../../shared/widgets/user_link.dart';
 import '../../theme/app_tokens.dart';
 
-/// Hub Serah Terima: Daftar Pertemuan Berstatus Dikonfirmasi yang Siap Dilakukan Serah Terima QR (FR-17 s/d FR-22).
 class HandoverMeetupListScreen extends StatefulWidget {
   const HandoverMeetupListScreen({super.key});
 
@@ -47,7 +46,6 @@ class _HandoverMeetupListScreenState extends State<HandoverMeetupListScreen>
     final vm = context.watch<HandoverViewModel>();
     final allConfirmed = vm.confirmedMeetups;
 
-    // Filter peran: Pemilik vs Peminat
     final asOwner = allConfirmed
         .where((m) => m.ownerId == _currentUserId)
         .toList();
@@ -262,7 +260,6 @@ class _HandoverMeetupListScreenState extends State<HandoverMeetupListScreen>
                 child: ElevatedButton.icon(
                   onPressed: () {
                     if (isOwnerTab) {
-                      // Pemilik Barang membuka FR-17
                       Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -270,7 +267,6 @@ class _HandoverMeetupListScreenState extends State<HandoverMeetupListScreen>
                         ),
                       );
                     } else {
-                      // Peminat membuka FR-18
                       Navigator.push(
                         context,
                         MaterialPageRoute(

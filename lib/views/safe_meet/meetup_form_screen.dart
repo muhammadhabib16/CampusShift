@@ -20,7 +20,6 @@ class MeetupFormScreen extends StatefulWidget {
   final int ownerId;
   final String ownerName;
 
-  /// Referensi jalur Barter (kesepakatan Locked) / Hibah (klaim Approved).
   final int? dealId;
   final int? claimId;
 
@@ -74,7 +73,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
       _selectedDate = defaultTime;
       _selectedTime = TimeOfDay.fromDateTime(defaultTime);
       if (widget.initialSafeMeetPoint == null) {
-        // Pastikan titik bawaan adalah titik resmi dari server (point_id valid).
         _repository.refresh().then((_) {
           if (!mounted) return;
           final points = _repository.getSafeMeetPoints();
@@ -249,7 +247,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            // Banner Langkah Berikutnya (Section 4.3)
             const StepBanner(
               title: 'Kesepakatan Pertemuan COD',
               description: 'Pilih lokasi Safe-Meet Point resmi kampus Unand dan tentukan jadwal yang disepakati kedua belah pihak.',
@@ -257,7 +254,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Ringkasan Barang
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -312,7 +308,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Pemilihan Titik Temu Resmi
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -384,7 +379,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Pemilihan Tanggal & Waktu
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -477,7 +471,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
                     ),
                   ),
 
-                  // Indikator Error Validasi BR-07
                   if (_validationErrorMessage != null) ...[
                     const SizedBox(height: AppSpacing.md),
                     Container(
@@ -513,7 +506,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Catatan Pertemuan
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -532,7 +524,6 @@ class _MeetupFormScreenState extends State<MeetupFormScreen> {
             ),
             const SizedBox(height: AppSpacing.xl),
 
-            // Tombol Kirim Pengajuan
             AppPrimaryButton(
               label: widget.isEditMode
                   ? 'Simpan Perubahan Jadwal'

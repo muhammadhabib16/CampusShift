@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../theme/app_tokens.dart';
 import 'category_style.dart';
 
-/// Kartu kategori di bagian "Kategori Populer".
 class CategoryCard extends StatelessWidget {
   const CategoryCard({super.key, required this.style, required this.onTap});
 

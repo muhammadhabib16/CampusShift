@@ -45,7 +45,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
     );
     _descController = TextEditingController(text: widget.item.description);
 
-    // Nilai resmi backend; data lama dinormalisasi agar lolos validasi.
     _categories = ListingOptions.categories;
     _conditions = ListingOptions.conditions;
 
@@ -70,8 +69,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
     }
     final XFile? photo = await _picker.pickImage(
       source: ImageSource.camera,
-      // Foto kamera asli bisa >5 MB (batas server BR-03) dan lambat diunggah.
-      // Resolusi 1600px cukup untuk melihat kondisi barang (~200–600 KB).
       maxWidth: 1600,
       maxHeight: 1600,
       imageQuality: 75,
@@ -140,7 +137,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            // Foto Tambahan Kondisi Fisik
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -167,7 +163,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Identitas & Kategori
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -224,7 +219,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Tipe Transaksi & Nominal Harga
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -341,7 +335,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Kondisi Fisik
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: RadioGroup<String>(
@@ -401,7 +394,6 @@ class _EditListingScreenState extends State<EditListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Deskripsi Transparan
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(

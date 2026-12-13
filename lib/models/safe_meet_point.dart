@@ -2,16 +2,15 @@ class SafeMeetPoint {
   final int id;
   final String name;
   final String
-  category; // 'Pos Satpam', 'Perpustakaan', 'Gedung Pusat', 'Selasar'
+  category;
   final double latitude;
   final double longitude;
   final String description;
-  final String type; // 'Official' / 'Resmi Kampus'
+  final String type;
   final List<String> safetyFeatures;
   final String operationalHours;
   final String landmark;
 
-  // Nilai jarak dinamis dihitung menggunakan formula Haversine dari posisi GPS pengguna
   double? distanceInMeters;
 
   SafeMeetPoint({
@@ -28,8 +27,6 @@ class SafeMeetPoint {
     this.distanceInMeters,
   });
 
-  // Format jarak sesuai BR-11:
-  // Dibulatkan ke meter, jika >= 1.000 m ditampilkan dalam km, jika null '—'
   String get formattedDistance {
     if (distanceInMeters == null) return '—';
     if (distanceInMeters! >= 1000) {

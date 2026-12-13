@@ -133,7 +133,6 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Barang sesuai foto.'),
       200,
-      // Halaman punya dua area gulir; pakai yang vertikal (halaman).
       scrollable: find
           .byWidgetPredicate(
             (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
@@ -175,7 +174,6 @@ void main() {
       ),
     );
     await tester.tap(find.byType(UserLink));
-    // Hanya cek navigasi; data profil tidak dimuat (tanpa login).
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(PublicProfileScreen), findsOneWidget);

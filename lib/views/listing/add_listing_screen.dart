@@ -31,7 +31,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
   bool _isBarterOpen = false;
   String _selectedCondition = ListingOptions.defaultCondition;
 
-  // Nilai resmi backend (ITEM_CATEGORIES / ITEM_CONDITIONS).
   final List<String> _categories = ListingOptions.categories;
   final List<String> _conditions = ListingOptions.conditions;
 
@@ -50,8 +49,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
     }
     final XFile? photo = await _picker.pickImage(
       source: ImageSource.camera,
-      // Foto kamera asli bisa >5 MB (batas server BR-03) dan lambat diunggah.
-      // Resolusi 1600px cukup untuk melihat kondisi barang (~200–600 KB).
       maxWidth: 1600,
       maxHeight: 1600,
       imageQuality: 75,
@@ -70,7 +67,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
   }
 
   Future<void> _submitListing() async {
-    // Validasi BR-03 (Minimal 2 foto)
     if (_images.length < 2) {
       AppSnackBar.showError(
         context,
@@ -130,7 +126,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            // Banner Langkah Berikutnya (Section 4.3)
             const StepBanner(
               title: 'Lengkapi Informasi Barang',
               description:
@@ -139,7 +134,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Foto Kondisi Fisik (BR-01, BR-03, Section 5.2)
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -191,7 +185,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Identitas & Kategori
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -244,7 +237,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Tipe Transaksi & Nominal Harga
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -361,7 +353,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Kondisi Fisik
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: RadioGroup<String>(
@@ -421,7 +412,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Deskripsi Transparan (BR-01, max 1000)
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -447,7 +437,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: AppSpacing.xl),
 
-            // Tombol Publikasikan Listing
             AppPrimaryButton(
               label: 'Publikasikan Listing',
               icon: Icons.check_circle_outline,

@@ -5,7 +5,6 @@ import '../../theme/app_tokens.dart';
 import '../safe_meet/my_meetups_screen.dart';
 import '../safe_meet/safe_meet_directory_screen.dart';
 
-/// Banner ringkas ajakan bertransaksi di titik temu resmi kampus Unand.
 class SafeMeetBanner extends StatelessWidget {
   const SafeMeetBanner({super.key, this.onSelectTab});
 

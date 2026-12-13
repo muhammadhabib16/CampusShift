@@ -3,10 +3,8 @@ import 'dart:math';
 import '../models/safe_meet_point.dart';
 
 class HaversineHelper {
-  // Radius bumi dalam meter
   static const double earthRadiusMeters = 6371000.0;
 
-  // Formula Haversine standar untuk menghitung jarak antara 2 koordinat (meter)
   static double calculateDistanceMeters({
     required double startLatitude,
     required double startLongitude,
@@ -32,9 +30,6 @@ class HaversineHelper {
     return degrees * (pi / 180.0);
   }
 
-  // Menghitung dan memperbarui jarak untuk seluruh list titik temu
-  // Sesuai BR-11: jika GPS tersedia, urutkan dari terdekat.
-  // Jika GPS tidak tersedia, jarak = null dan urutkan menurut abjad nama.
   static List<SafeMeetPoint> processAndSortPoints({
     required List<SafeMeetPoint> points,
     double? userLatitude,
@@ -51,14 +46,12 @@ class HaversineHelper {
           endLongitude: point.longitude,
         );
       }
-      // Urutkan terdekat ke terjauh (AC-07)
       updatedList.sort((a, b) {
         final distA = a.distanceInMeters ?? double.infinity;
         final distB = b.distanceInMeters ?? double.infinity;
         return distA.compareTo(distB);
       });
     } else {
-      // Tidak ada lokasi (AC-08): jarak null dan urutkan berdasarkan nama
       for (final point in updatedList) {
         point.distanceInMeters = null;
       }

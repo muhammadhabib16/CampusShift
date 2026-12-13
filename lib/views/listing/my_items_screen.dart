@@ -191,7 +191,6 @@ class _MyItemsScreenState extends State<MyItemsScreen>
   }
 
   Widget _buildItemCard(BuildContext context, ItemModel item) {
-    // Aturan BR-04: Edit dan Hapus hanya boleh jika statusnya Available atau Archived
     final canEditOrDelete =
         item.status == 'Available' || item.status == 'Archived';
     final isGrant = item.listingType == 'Hibah';
@@ -270,7 +269,6 @@ class _MyItemsScreenState extends State<MyItemsScreen>
             ),
           ),
 
-          // Render Row Aksi hanya jika barang BUKAN berstatus Reserved atau Completed (Sesuai BR-04)
           if (canEditOrDelete) ...[
             const Divider(height: 1, color: AppColors.outline),
             Padding(

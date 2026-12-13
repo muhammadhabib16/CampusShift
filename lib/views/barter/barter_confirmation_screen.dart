@@ -10,7 +10,6 @@ import '../../viewmodels/barter_view_model.dart';
 import '../safe_meet/meetup_form_screen.dart';
 import 'widgets/barter_visuals.dart';
 
-/// Detail Tawaran & Konfirmasi Kesepakatan (FR-13 Dual-Confirmation).
 class BarterConfirmationScreen extends StatelessWidget {
   final String dealId;
   const BarterConfirmationScreen({super.key, required this.dealId});
@@ -57,7 +56,6 @@ class BarterConfirmationScreen extends StatelessWidget {
 
     final viewModel = context.read<BarterViewModel>();
     final isOpen = deal.status == 'Menunggu' || deal.status == 'Negosiasi';
-    // Penerima menolak tawaran yang masih berjalan; Pengaju membatalkan/menarik.
     final ok = (!deal.isSentByMe && isOpen)
         ? await viewModel.rejectDeal(deal.id)
         : await viewModel.cancelDeal(deal.id);
@@ -122,7 +120,6 @@ class BarterConfirmationScreen extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         children: [
-          // Banner Langkah Berikutnya (Dual-Confirmation)
           if (!isLocked) ...[
             StepBanner(
               title: 'Dual-Confirmation Barter',
@@ -132,7 +129,6 @@ class BarterConfirmationScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
           ],
 
-          // Kartu Barang yang Ditukar
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
@@ -188,7 +184,6 @@ class BarterConfirmationScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Rincian Kesepakatan
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
@@ -259,7 +254,6 @@ class BarterConfirmationScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Banner Menunggu Konfirmasi Mitra (Section 5.4)
           if (deal.myConfirmed && !deal.partnerConfirmed && !isLocked) ...[
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -305,7 +299,6 @@ class BarterConfirmationScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
           ],
 
-          // Tombol Aksi Utama
           if (canConfirm) ...[
             AppPrimaryButton(
               label: 'Setuju & Kunci Kesepakatan',
@@ -325,8 +318,6 @@ class BarterConfirmationScreen extends StatelessWidget {
                   deal.canCancel == true ||
                   deal.canReject == true ||
                   (deal.canDelete == null && deal.isSentByMe))) ...[
-            // Sudah menyetujui dan menunggu mitra: Pengaju tetap dapat menarik
-            // (belum ditanggapi, BR-20) atau membatalkan tawarannya.
             AppSecondaryButton(
               label: deal.canDelete == true
                   ? 'Tarik Tawaran'
@@ -335,7 +326,6 @@ class BarterConfirmationScreen extends StatelessWidget {
               onPressed: () => _cancelDeal(context, deal),
             ),
           ] else if (isLocked) ...[
-            // Server: jadwal pertemuan barter hanya diajukan oleh Pengaju.
             StepBanner(
               title: 'Kesepakatan Telah Terkunci!',
               description: deal.isSentByMe
@@ -374,7 +364,6 @@ class BarterConfirmationScreen extends StatelessWidget {
                         itemType: 'Barter',
                         ownerId: deal.partnerUserId,
                         ownerName: deal.partnerName,
-                        // Server menentukan barang & pemilik dari kesepakatan.
                         dealId: int.tryParse(deal.id),
                       ),
                     ),

@@ -12,30 +12,19 @@ import 'api_client.dart';
 import 'backend.dart';
 import 'meetup_repository.dart';
 
-/// Service Utama Modul 4: Serah Terima QR & Reputasi (FR-17 s/d FR-22).
-/// Mengimplementasikan seluruh Aturan Bisnis (BR-21 s/d BR-26) dan Kriteria Penerimaan (AC-20 s/d AC-26).
-///
-/// Saat pengguna login, token QR, validasi, riwayat, dan ulasan memakai
-/// backend (`/api/handover`, `/api/reviews`, `/api/users/:id`). Token dibuat
-/// dan diverifikasi oleh server sehingga dua HP berbeda bisa saling memindai.
-/// Implementasi lokal di bawah hanya untuk mode tanpa login (demo).
 class HandoverService {
   static final HandoverService _instance = HandoverService._internal();
   factory HandoverService() => _instance;
   HandoverService._internal();
 
-  // In-memory token cache untuk sesi aktif
   final Map<int, HandoverTokenModel> _activeTokens = {};
 
-  // Riwayat terakhir dari server (sumber "ulasan saya").
   List<HandoverProofModel> _serverProofs = [];
 
-  // Local notifications plugin
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
   bool _notificationsInitialized = false;
 
-  /// Inisialisasi plugin notifikasi lokal (FR-21 & FR-22)
   Future<void> initNotifications() async {
     if (_notificationsInitialized) return;
     const androidSettings = AndroidInitializationSettings(
@@ -46,7 +35,6 @@ class HandoverService {
     _notificationsInitialized = true;
   }
 
-  /// Helper untuk generate token acak berformat TKN-CS-XXXX-XX (One-time Nonce)
   static String generateRandomToken() {
     final random = Random();
     final numPart = (1000 + random.nextInt(9000)).toString();
@@ -56,13 +44,6 @@ class HandoverService {
     return 'TKN-CS-$numPart-$codePart';
   }
 
-  // ===========================================================================
-  // FR-17 [W] Kelola Sesi QR: CREATE & DELETE
-  // ===========================================================================
-
-  /// FR-17 Point 1 [Create]: Menampilkan QR; server membuat token acak sekali pakai
-  /// yang berlaku 5 menit dan QR diperbarui otomatis saat kedaluwarsa.
-  /// BR-21: Hanya 1 token aktif per pertemuan, pembuatan token baru menonaktifkan token lama.
   Future<HandoverTokenModel> createQrSession({required int meetupId}) async {
     if (await Backend.isOnline()) {
       final token = HandoverTokenModel.fromJson(
@@ -91,10 +72,8 @@ class HandoverService {
       proofNumber: proofNo,
     );
 
-    // Menyimpan token aktif (otomatis mengganti token lama jika ada - BR-21)
     _activeTokens[meetupId] = newToken;
 
-    // Simpan ke SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'active_token_$meetupId',
@@ -104,10 +83,6 @@ class HandoverService {
     return newToken;
   }
 
-  /// FR-17 Point 2 [Delete]: Membatalkan sesi QR yang sedang aktif
-  /// (misalnya karena QR terbuka tidak sengaja atau pertemuan ditunda);
-  /// token dihapus dari server sehingga QR langsung tidak berlaku.
-  /// BR-21: Membatalkan sesi QR menghapus token aktif tanpa mengubah status pertemuan.
   Future<bool> cancelQrSession({
     required int meetupId,
     required String tokenId,
@@ -128,8 +103,6 @@ class HandoverService {
     return true;
   }
 
-  /// FR-21 [W]: Periksa status token secara berkala (polling 3 detik)
-  /// Mengembalikan status terkini: 'active', 'expired', 'used', 'cancelled'
   Future<Map<String, dynamic>> checkTokenStatus({
     required int meetupId,
     required String tokenId,
@@ -163,21 +136,12 @@ class HandoverService {
     return {'status': 'active', 'proof_number': null};
   }
 
-  // ===========================================================================
-  // FR-18 [W] & BR-22 & BR-23: VALIDASI & PENYELESAIAN SERAH TERIMA
-  // ===========================================================================
-
-  /// Validasi token QR yang dipindai oleh Peminat (FR-18 & BR-22).
-  /// Menampilkan pesan spesifik saat gagal (BR-22, AC-21, AC-22).
-  /// Saat valid, mengubah pertemuan -> Selesai dan barang -> Completed (BR-23).
   Future<Map<String, dynamic>> validateAndCompleteHandover({
     required int meetupId,
     required String tokenString,
     required int scannerUserId,
   }) async {
     if (await Backend.isOnline()) {
-      // Server memeriksa BR-22 (kedaluwarsa, sudah dipakai, bukan pertemuan
-      // Anda) lalu menyelesaikan pertemuan & barang dalam satu transaksi.
       final int verifiedMeetupId;
       try {
         final result = Backend.map(
@@ -185,7 +149,6 @@ class HandoverService {
             '/handover/verify',
             body: {
               'token': tokenString.trim(),
-              // Opsional: tanpa ID, server mencari pertemuan dari token.
               if (meetupId > 0) 'meetup_id': meetupId,
             },
           ),
@@ -220,7 +183,6 @@ class HandoverService {
 
     final meetup = allMeetups[meetupIndex];
 
-    // Validasi 1: Status pertemuan harus Dikonfirmasi
     if (!meetup.isDikonfirmasi && !meetup.isSelesai) {
       return {
         'success': false,
@@ -230,7 +192,6 @@ class HandoverService {
 
     final activeToken = _activeTokens[meetupId];
 
-    // Validasi 2: Apakah token pernah dibuat?
     if (activeToken == null || activeToken.status == 'cancelled') {
       return {
         'success': false,
@@ -238,15 +199,13 @@ class HandoverService {
       };
     }
 
-    // Validasi 3: Apakah token sudah pernah digunakan?
     if (activeToken.status == 'used') {
       return {
         'success': false,
-        'message': 'QR sudah digunakan', // BR-22
+        'message': 'QR sudah digunakan',
       };
     }
 
-    // Validasi 4: Apakah token cocok?
     if (activeToken.token.trim().toUpperCase() !=
         tokenString.trim().toUpperCase()) {
       return {
@@ -255,30 +214,25 @@ class HandoverService {
       };
     }
 
-    // Validasi 5: Apakah token kedaluwarsa? (AC-21)
     if (activeToken.isExpired) {
       return {
         'success': false,
-        'message': 'QR kedaluwarsa, minta pemilik memperbarui', // BR-22, AC-21
+        'message': 'QR kedaluwarsa, minta pemilik memperbarui',
       };
     }
 
-    // Validasi 6: Apakah pemindai adalah Peminat pada pertemuan ini? (AC-22)
     if (scannerUserId != meetup.requesterId) {
       return {
         'success': false,
-        'message': 'QR bukan untuk pertemuan Anda', // BR-22, AC-22
+        'message': 'QR bukan untuk pertemuan Anda',
       };
     }
 
-    // SEMUA VALIDASI LOLOS -> PROSES PENYELESAIAN (BR-23 & BR-24)
     final completedMeetup = await repo.completeMeetup(meetupId);
 
-    // Tandai token used
     final now = DateTime.now();
     _activeTokens[meetupId] = activeToken.copyWith(status: 'used', usedAt: now);
 
-    // Buat bukti serah terima immutable (BR-24)
     final proof = HandoverProofModel(
       proofNumber:
           activeToken.proofNumber ??
@@ -301,10 +255,8 @@ class HandoverService {
           'UNAND-SHA256-${(now.millisecondsSinceEpoch ^ meetupId).toRadixString(16).toUpperCase()}',
     );
 
-    // Simpan bukti ke persistent SharedPreferences (FR-19)
     await _saveProofToStorage(proof);
 
-    // Picu Notifikasi Lokal N-04 (Handover Success Alert, FR-21)
     await _triggerHandoverSuccessNotification(proof);
 
     return {
@@ -313,10 +265,6 @@ class HandoverService {
       'message': 'Serah terima berhasil diverifikasi!',
     };
   }
-
-  // ===========================================================================
-  // FR-19 [W] & BR-24: RIWAYAT TRANSAKSI & BUKTI SERAH TERIMA
-  // ===========================================================================
 
   Future<void> _saveProofToStorage(HandoverProofModel proof) async {
     final prefs = await SharedPreferences.getInstance();
@@ -337,7 +285,6 @@ class HandoverService {
     final prefs = await SharedPreferences.getInstance();
     final listJson = prefs.getStringList('handover_proofs') ?? [];
     if (listJson.isEmpty) {
-      // Inisialisasi seed bukti selesai jika belum ada
       final seed = _getSeedProofs();
       await prefs.setStringList(
         'handover_proofs',
@@ -374,11 +321,6 @@ class HandoverService {
     ];
   }
 
-  // ===========================================================================
-  // FR-20 [W] & BR-25 & BR-26: KELOLA ULASAN & SKOR REPUTASI
-  // ===========================================================================
-
-  /// FR-20.1: Create Review (1 ulasan per pihak per transaksi, rating 1-5 wajib, komentar maks 500)
   Future<Map<String, dynamic>> submitReview({
     required int meetupId,
     required String proofNumber,
@@ -390,7 +332,6 @@ class HandoverService {
     required int rating,
     required String comment,
   }) async {
-    // Validasi BR-25
     if (rating < 1 || rating > 5) {
       return {
         'success': false,
@@ -432,7 +373,6 @@ class HandoverService {
 
     final allReviews = await getAllReviews();
 
-    // Validasi AC-23: Satu ulasan per pihak per transaksi
     final alreadyReviewed = allReviews.any(
       (r) => r.meetupId == meetupId && r.reviewerId == reviewerId,
     );
@@ -471,7 +411,6 @@ class HandoverService {
     };
   }
 
-  /// FR-20.3: Update Review (Maksimal 1 kali dalam 7 hari, BR-26 & AC-24)
   Future<Map<String, dynamic>> updateReview({
     required String reviewId,
     required int rating,
@@ -488,7 +427,6 @@ class HandoverService {
     }
 
     if (await Backend.isOnline()) {
-      // BR-26 (sekali sunting, maks. 7 hari) diperiksa server.
       try {
         final review = ReviewModel.fromServer(
           Backend.map(
@@ -521,7 +459,6 @@ class HandoverService {
 
     final target = reviews[index];
 
-    // Validasi BR-26 & AC-24: Hanya 1 kali sunting & dalam 7 hari
     if (target.isEdited) {
       return {
         'success': false,
@@ -543,7 +480,7 @@ class HandoverService {
       rating: rating,
       comment: comment,
       updatedAt: DateTime.now(),
-      isEdited: true, // Ditandai "Diedit" (BR-26)
+      isEdited: true,
     );
 
     reviews[index] = updated;
@@ -559,7 +496,6 @@ class HandoverService {
     };
   }
 
-  /// Semua ulasan tersimpan
   Future<List<ReviewModel>> getAllReviews() async {
     final prefs = await SharedPreferences.getInstance();
     final listJson = prefs.getStringList('user_reviews') ?? [];
@@ -607,7 +543,7 @@ class HandoverService {
         comment:
             'Respon cepat dan ramah, transaksi barter berjalan lancar tanpa kendala.',
         createdAt: now.subtract(const Duration(days: 5)),
-        isEdited: true, // contoh ulasan diedit
+        isEdited: true,
       ),
       ReviewModel(
         id: 'REV-003',
@@ -627,10 +563,8 @@ class HandoverService {
     ];
   }
 
-  /// Ulasan yang DITERIMA oleh seorang pengguna (untuk profil reputasi publik - FR-20.2, BR-25)
   Future<List<ReviewModel>> getReviewsForUser(int userId) async {
     if (await Backend.isOnline()) {
-      // FR-20: profil publik berisi seluruh ulasan yang diterima.
       final profile = Backend.map(await Backend.client.get('/users/$userId'));
       final name = (profile['full_name'] ?? 'Mitra Transaksi').toString();
       return (profile['reviews'] as List? ?? const [])
@@ -646,10 +580,8 @@ class HandoverService {
     return all.where((r) => r.targetUserId == userId).toList();
   }
 
-  /// Ulasan yang DIBERIKAN oleh pengguna yang sedang login
   Future<List<ReviewModel>> getMyReviews(int currentUserId) async {
     if (await Backend.isOnline()) {
-      // Diambil dari riwayat transaksi (`my_review` tiap bukti).
       final proofs = _serverProofs.isNotEmpty
           ? _serverProofs
           : await getCompletedTransactions();
@@ -680,10 +612,6 @@ class HandoverService {
     return all.where((r) => r.reviewerId == currentUserId).toList();
   }
 
-  // ===========================================================================
-  // NOTIFIKASI LOKAL (FR-21 & FR-22)
-  // ===========================================================================
-
   Future<void> _triggerHandoverSuccessNotification(
     HandoverProofModel proof,
   ) async {
@@ -706,13 +634,8 @@ class HandoverService {
         notificationDetails: notificationDetails,
       );
     } catch (_) {
-      // Ignored on platforms without notification support
     }
   }
-
-  // ===========================================================================
-  // HELPER SIMULASI (Untuk kemudahan pengujian UAT & demonstrasi)
-  // ===========================================================================
 
   void simulateScanSuccess(int meetupId) {
     if (_activeTokens.containsKey(meetupId)) {

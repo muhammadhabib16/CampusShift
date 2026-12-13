@@ -4,7 +4,6 @@ import '../../theme/app_tokens.dart';
 import '../../theme/status_style.dart';
 import '../../utils/formatters.dart';
 
-/// Badge status terpusat CampuShift dengan warna teks, latar, dan ikon resmi (Section 2.2).
 class StatusBadge extends StatelessWidget {
   const StatusBadge({super.key, required this.status, this.compact = false});
 
@@ -43,7 +42,6 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-/// Tag harga terpusat dengan penanda Rupiah atau badge "Gratis / Hibah" (Section 4.3).
 class PriceTag extends StatelessWidget {
   const PriceTag({
     super.key,
@@ -64,7 +62,7 @@ class PriceTag extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: const Color(0xFFFEF3C7), // Accent container
+          color: const Color(0xFFFEF3C7),
           borderRadius: AppRadius.pill,
         ),
         child: const Text(
@@ -74,7 +72,7 @@ class PriceTag extends StatelessWidget {
             fontWeight: FontWeight.w700,
             color: Color(
               0xFFB45309,
-            ), // OnAccent / Amber dark for 4.5:1 contrast
+            ),
           ),
         ),
       );

@@ -11,8 +11,6 @@ import '../theme/app_tokens.dart';
 import '../viewmodels/public_profile_view_model.dart';
 import 'listing/item_detail_screen.dart';
 
-/// Profil publik pengguna lain: identitas, reputasi, barang yang sedang
-/// tersedia, dan ulasan yang diterima. Dibuka dari kartu pemilik barang.
 class PublicProfileScreen extends StatelessWidget {
   const PublicProfileScreen({
     super.key,
@@ -23,10 +21,8 @@ class PublicProfileScreen extends StatelessWidget {
 
   final int userId;
 
-  /// Nama yang ditampilkan selama profil dimuat.
   final String fallbackName;
 
-  /// Untuk pengujian; bila null dibuat otomatis.
   final PublicProfileViewModel? viewModel;
 
   @override

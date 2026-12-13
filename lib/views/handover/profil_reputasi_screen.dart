@@ -9,9 +9,6 @@ import 'review_form_screen.dart';
 import '../../shared/widgets/user_link.dart';
 import '../../theme/app_tokens.dart';
 
-/// FR-20.2 [W]: Melihat profil publik pengguna yang menampilkan rata-rata rating dan daftar ulasan (BR-25).
-/// Menampilkan ulasan diterima & ulasan diberikan. Opsi sunting tersedia jika masih dalam 7 hari (AC-24).
-/// Ulasan TIDAK BISA DIHAPUS oleh siapa pun (BR-26, AC-25).
 class ProfilReputasiScreen extends StatefulWidget {
   final int? targetUserId;
   final String? targetUserName;
@@ -72,7 +69,6 @@ class _ProfilReputasiScreenState extends State<ProfilReputasiScreen>
       ),
       body: Column(
         children: [
-          // Header Ringkasan Reputasi (BR-25)
           Container(
             padding: const EdgeInsets.all(20),
             color: Colors.white,
@@ -81,7 +77,6 @@ class _ProfilReputasiScreenState extends State<ProfilReputasiScreen>
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Skor Angka Besar
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -108,7 +103,6 @@ class _ProfilReputasiScreenState extends State<ProfilReputasiScreen>
                     ),
                     const SizedBox(width: 24),
 
-                    // Progress Bar Distribusi Bintang (5 s/d 1)
                     Expanded(
                       child: Column(
                         children: [5, 4, 3, 2, 1].map((star) {
@@ -155,7 +149,6 @@ class _ProfilReputasiScreenState extends State<ProfilReputasiScreen>
             ),
           ),
 
-          // Tab Bar
           Container(
             color: Colors.white,
             child: TabBar(
@@ -171,7 +164,6 @@ class _ProfilReputasiScreenState extends State<ProfilReputasiScreen>
             ),
           ),
 
-          // Tab Content
           Expanded(
             child: TabBarView(
               controller: _tabController,

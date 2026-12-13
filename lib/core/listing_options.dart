@@ -1,9 +1,3 @@
-/// Nilai kategori & kondisi listing (Modul 1).
-///
-/// HARUS sama persis dengan `ITEM_CATEGORIES` dan `ITEM_CONDITIONS` di
-/// `be-campusshift/src/config/constants.js` — backend menolak nilai lain
-/// ("Kategori tidak valid" / "Kondisi harus Baru, Sangat Baik, Baik, atau Cukup").
-/// Teks yang lebih deskriptif hanya untuk tampilan lewat [conditionLabel].
 abstract final class ListingOptions {
   static const List<String> categories = [
     'Buku & Referensi',
@@ -28,12 +22,9 @@ abstract final class ListingOptions {
     'Cukup': 'Cukup (Grade C)',
   };
 
-  /// Label tampilan untuk nilai kondisi resmi.
   static String conditionLabel(String value) =>
       _conditionLabels[value] ?? value;
 
-  /// Mengubah nilai lama/label (mis. "Sangat Baik (Grade A)",
-  /// "Elektronik & Gadget") menjadi nilai resmi backend.
   static String normalizeCondition(String value) {
     for (final c in conditions) {
       if (value == c || value.startsWith('$c ')) return c;

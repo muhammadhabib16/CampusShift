@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../theme/app_tokens.dart';
 import '../../views/public_profile_screen.dart';
 
-/// Membuka profil publik pengguna. Tidak melakukan apa pun bila [userId]
-/// tidak valid (mis. data contoh tanpa ID).
 void openUserProfile(
   BuildContext context, {
   required Object? userId,
@@ -22,11 +20,6 @@ void openUserProfile(
   );
 }
 
-/// Nama pengguna yang dapat diketuk untuk membuka profil publiknya.
-///
-/// Dipakai di semua tempat yang menampilkan pengguna lain (mitra barter,
-/// pemohon klaim, pemilik barang, pemberi ulasan, dan sebagainya) agar
-/// perilakunya seragam di seluruh aplikasi.
 class UserLink extends StatelessWidget {
   const UserLink({
     super.key,
@@ -43,10 +36,8 @@ class UserLink extends StatelessWidget {
   final Object? userId;
   final String name;
 
-  /// Teks biasa sebelum nama, mis. "Mitra: ".
   final String prefix;
 
-  /// Teks biasa setelah nama, mis. " (2411522023)".
   final String suffix;
   final TextStyle? style;
   final int maxLines;

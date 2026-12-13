@@ -1,15 +1,13 @@
 import '../utils/formatters.dart';
 import 'review_model.dart';
 
-/// Model Bukti Serah Terima Digital (FR-19 & BR-24).
-/// Bukti ini bersifat immutable (tidak dapat diubah atau dihapus).
 class HandoverProofModel {
-  final String proofNumber; // Nomor bukti unik, misal PRF-202610-1011
+  final String proofNumber;
   final int meetupId;
   final int itemId;
   final String itemTitle;
   final String itemPrice;
-  final String itemType; // 'Jual', 'Barter', 'Hibah'
+  final String itemType;
   final int ownerId;
   final String ownerName;
   final String ownerNim;
@@ -21,7 +19,6 @@ class HandoverProofModel {
   final String tokenString;
   final String verificationHash;
 
-  /// Ulasan pada transaksi ini (hanya tersedia dari server).
   final ReviewModel? myReview;
   final ReviewModel? partnerReview;
 
@@ -46,8 +43,6 @@ class HandoverProofModel {
     this.partnerReview,
   });
 
-  /// Membaca bukti serah terima dari `GET /handover/history` (serializeProof
-  /// di backend). Bukti diterbitkan dan diverifikasi oleh server (BR-24).
   factory HandoverProofModel.fromServer(Map<String, dynamic> json) {
     int toInt(dynamic v) => v is int ? v : int.tryParse('${v ?? ''}') ?? 0;
     Map<String, dynamic> obj(dynamic v) =>

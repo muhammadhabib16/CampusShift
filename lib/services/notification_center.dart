@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'backend.dart';
 
-/// Jenis sumber notifikasi, dipakai untuk ikon dan navigasi saat diketuk.
 enum AppNotificationType { meetup, barter, claim, incomingClaim }
 
 class AppNotification {
@@ -20,7 +19,6 @@ class AppNotification {
     required this.isRead,
   });
 
-  /// Kunci unik per perubahan status (jenis-id-status-waktu).
   final String key;
   final AppNotificationType type;
   final int refId;
@@ -40,13 +38,6 @@ class AppNotification {
   );
 }
 
-/// Kotak masuk notifikasi dalam aplikasi (ikon lonceng di app bar).
-///
-/// Sumber data: `GET /sync` (PRD 2.8 / NFR-07) yang memuat pertemuan, barter,
-/// klaim saya, dan klaim masuk. Setiap perubahan status yang dilakukan pihak
-/// lain diubah menjadi satu entri notifikasi. Status "sudah dibaca" disimpan
-/// per pengguna di SharedPreferences; data yang sudah ada saat pertama kali
-/// dimuat dianggap sudah dibaca agar pengguna tidak dibanjiri notifikasi lama.
 class NotificationCenter extends ChangeNotifier {
   NotificationCenter();
 
@@ -62,7 +53,6 @@ class NotificationCenter extends ChangeNotifier {
   Set<String> _readKeys = {};
   Timer? _timer;
 
-  /// Dipasang oleh MainScreen agar notifikasi barter dapat membuka tab Barter.
   void Function(int index)? onSelectTab;
 
   List<AppNotification> get items => _items;
@@ -73,7 +63,6 @@ class NotificationCenter extends ChangeNotifier {
   String get _readKey => 'notif_read_$_userId';
   String get _baselineKey => 'notif_baseline_$_userId';
 
-  /// Mulai sinkronisasi untuk pengguna yang login (dipanggil MainScreen).
   Future<void> start(String userId) async {
     if (_userId != userId) {
       _items = const [];
@@ -87,7 +76,6 @@ class NotificationCenter extends ChangeNotifier {
     await refresh();
   }
 
-  /// Hentikan sinkronisasi berkala (logout / MainScreen ditutup).
   void stop() {
     _timer?.cancel();
     _timer = null;
@@ -100,14 +88,12 @@ class NotificationCenter extends ChangeNotifier {
       final base = prefs.getString(_baselineKey);
       _baseline = base == null ? null : DateTime.tryParse(base);
     } catch (_) {
-      // SharedPreferences tidak tersedia (widget test): simpan di memori saja.
     }
   }
 
   Future<void> _savePrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      // Hanya simpan kunci yang masih tampil agar daftar tidak membengkak.
       final visible = _items.map((n) => n.key).toSet();
       _readKeys.retainWhere(visible.contains);
       await prefs.setStringList(_readKey, _readKeys.toList());
@@ -188,10 +174,6 @@ class NotificationCenter extends ChangeNotifier {
     stop();
     super.dispose();
   }
-
-  // ---------------------------------------------------------------------------
-  // Pemetaan data /sync → notifikasi. Aksi milik pengguna sendiri dilewati.
-  // ---------------------------------------------------------------------------
 
   static List<Map<String, dynamic>> _list(dynamic v) => v is List
       ? v.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()

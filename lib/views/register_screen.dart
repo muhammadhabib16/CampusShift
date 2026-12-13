@@ -46,9 +46,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    // Aturan NIM, email kampus, dan kata sandi (BR-A1/A2) diperiksa di
-    // AuthViewModel.register agar sama persis dengan validasi server.
-
     final authViewModel = context.read<AuthViewModel>();
     final success = await authViewModel.register(
       fullName: name,
@@ -133,7 +130,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
 
-              // Universitas
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -124,7 +124,6 @@ class _BarterList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Mitra dan Status Badge
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -156,7 +155,6 @@ class _BarterList extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Komparasi Dua Barang Berdampingan (Section 5.4)
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -187,7 +185,6 @@ class _BarterList extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Footer Tanggal dan Detail Link
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

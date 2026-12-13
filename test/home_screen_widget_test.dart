@@ -23,7 +23,6 @@ void main() {
     expect(find.text('Selamat datang kembali,'), findsOneWidget);
     expect(find.text('Mahasiswa'), findsOneWidget);
 
-    // Banner Modul 2 & 4 mendorong daftar barang ke bawah layar uji.
     await tester.scrollUntilVisible(
       find.text('Buku Kalkulus Purcell Ed. 9'),
       300,

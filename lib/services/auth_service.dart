@@ -37,7 +37,7 @@ class AuthService {
       } else {
         String msg = data['message'] ?? 'Gagal mendaftar';
         if (data['errors'] != null) {
-          msg = data['errors'][0]['msg']; // Ambil error pertama dari validator
+          msg = data['errors'][0]['msg'];
         }
         return {'success': false, 'message': msg};
       }
@@ -85,7 +85,6 @@ class AuthService {
     await prefs.remove('user_data');
   }
 
-  /// Token JWT yang tersimpan, atau null bila belum login.
   static Future<String?> getToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     return prefs.getString('jwt_token');
@@ -96,15 +95,11 @@ class AuthService {
     return prefs.containsKey('jwt_token');
   }
 
-  /// Data pengguna yang disimpan saat login, atau null bila belum login.
-  // ===== Profil (`/api/users/me`, FR-A03 & FR-A04) =====
-
   static Future<void> _saveUser(Map<String, dynamic> user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_data', jsonEncode(user));
   }
 
-  /// Memuat profil terbaru dari server dan memperbarui cache lokal.
   static Future<User?> fetchProfile() async {
     final data = Backend.map(await Backend.client.get('/users/me'));
     if (data.isEmpty) return null;
@@ -112,9 +107,6 @@ class AuthService {
     return User.fromJson(data);
   }
 
-  /// Mengubah nama, nomor telepon, bio, dan (opsional) foto profil.
-  /// Foto dikirim sebagai multipart field `photo` ke `PUT /users/me`.
-  /// Mengembalikan {success, message, user?}.
   static Future<Map<String, dynamic>> updateProfile({
     required String fullName,
     required String phone,
@@ -122,8 +114,6 @@ class AuthService {
     String? photoPath,
   }) async {
     try {
-      // `bio` hanya dikirim bila diubah, agar penyuntingan nama/telepon tetap
-      // berjalan di server yang belum memiliki kolom bio.
       final fields = {
         'full_name': fullName,
         'phone': phone,

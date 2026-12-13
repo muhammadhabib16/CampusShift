@@ -1,6 +1,4 @@
-/// Teks terpusat CampuShift (Section 7 PRD).
 abstract final class AppStrings {
-  // Aksi Tombol Umum
   static const save = 'Simpan';
   static const cancel = 'Batal';
   static const delete = 'Hapus';
@@ -16,7 +14,6 @@ abstract final class AppStrings {
   static const seeAll = 'Lihat Semua';
   static const skip = 'Lewati';
 
-  // Istilah Glosarium PRD
   static const listing = 'Listing';
   static const cashTopUp = 'Cash Top-Up';
   static const safeMeetPoint = 'Safe-Meet Point';
@@ -25,7 +22,6 @@ abstract final class AppStrings {
   static const hibah = 'Hibah';
   static const cod = 'Jual (COD)';
 
-  // Pesan Error & Jaringan (PRD 2.10)
   static const generalConnectionError =
       'Tidak dapat terhubung ke server. Silakan coba lagi.';
   static const timeoutError =
@@ -36,7 +32,6 @@ abstract final class AppStrings {
       'Izin kamera diperlukan untuk memindai kode QR serah terima.';
   static const openSettings = 'Buka Pengaturan';
 
-  // Empty States
   static const emptyListingTitle = 'Belum Ada Barang';
   static const emptyListingDesc =
       'Jadilah yang pertama menambahkan barang di katalog!';

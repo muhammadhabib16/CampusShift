@@ -6,13 +6,6 @@ import 'package:http/http.dart' as http;
 
 import 'connectivity_service.dart';
 
-/// Klien HTTP dasar untuk Modul 5 (Hibah Sosial).
-///
-/// Sengaja TIDAK bergantung langsung ke kelas AuthViewModel milik Modul
-/// Pendukung — hanya menerima fungsi `getToken`. Ini supaya coupling antar
-/// modul tetap rendah sesuai TEAM_GUIDELINES.md #3 (Aturan Modul & Low
-/// Coupling). Fungsi boleh async, misalnya `AuthService.getToken` yang membaca
-/// JWT dari SharedPreferences.
 class ApiClient {
   ApiClient({
     required this.baseUrl,
@@ -86,10 +79,6 @@ class ApiClient {
     return _handle(res);
   }
 
-  /// Menjalankan request HTTP dan mengubah kegagalan jaringan (tidak ada
-  /// internet, DNS gagal, koneksi terputus, timeout) menjadi
-  /// [NetworkException] dengan pesan yang ramah pengguna. Dipakai juga oleh
-  /// service yang memanggil `http` langsung (mis. ItemService).
   static Future<T> guardNetwork<T>(Future<T> Function() request) async {
     try {
       final result = await request();
@@ -110,7 +99,6 @@ class ApiClient {
     }
   }
 
-  /// Upload multipart khusus untuk field foto (FR-21: wajib foto dari kamera).
   Future<dynamic> postMultipart(
     String path, {
     required Map<String, String> fields,
@@ -124,8 +112,6 @@ class ApiClient {
     filePath: filePath,
   );
 
-  /// Request multipart dengan metode apa pun (mis. `PUT /users/me` untuk
-  /// foto profil). [filePath] opsional: tanpa file hanya field yang dikirim.
   Future<dynamic> sendMultipart(
     String method,
     String path, {
@@ -153,8 +139,6 @@ class ApiClient {
       if (res.body.isEmpty) return null;
       return jsonDecode(res.body);
     }
-    // Dilempar sebagai Exception supaya ViewModel bisa tangkap dengan
-    // try-catch dan tampilkan SnackBar (TEAM_GUIDELINES.md #4).
     throw ApiException(res.statusCode, _extractMessage(res.body));
   }
 
@@ -168,8 +152,6 @@ class ApiClient {
     return body.isEmpty ? 'Terjadi kesalahan pada server' : body;
   }
 
-  /// Backend membungkus respons sebagai `{ success, message, data }`.
-  /// Helper ini mengambil isi `data` (atau body apa adanya bila tidak dibungkus).
   static dynamic unwrap(dynamic body) {
     if (body is Map && body.containsKey('data')) return body['data'];
     return body;
@@ -185,9 +167,6 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Kegagalan jaringan (bukan error dari server). Turunan [ApiException]
-/// dengan statusCode 0 agar penanganan error yang sudah ada (membaca
-/// `e.message` atau `e.toString()`) otomatis menampilkan pesan ramah ini.
 class NetworkException extends ApiException {
   NetworkException(String message) : super(0, message);
 

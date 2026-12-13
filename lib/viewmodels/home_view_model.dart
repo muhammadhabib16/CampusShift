@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../models/listing_summary.dart';
 import '../services/home_service.dart';
 
-/// State Beranda. View hanya membaca daftar listing dari sini.
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel(this._service);
 

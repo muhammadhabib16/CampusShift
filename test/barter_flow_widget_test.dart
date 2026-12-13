@@ -9,10 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Memastikan alur barter di layar tetap berjalan setelah dipindah ke MVVM.
 void main() {
-  // Tanpa token login → BarterService memakai data contoh (mode demo).
-  // Mock wajib di widget test agar SharedPreferences tidak menunggu plugin.
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<BarterViewModel> pumpWithViewModel(WidgetTester tester, Widget home) async {

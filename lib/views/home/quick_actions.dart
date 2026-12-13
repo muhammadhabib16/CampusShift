@@ -10,8 +10,6 @@ import '../listing/add_listing_screen.dart';
 import '../safe_meet/my_meetups_screen.dart';
 import '../safe_meet/safe_meet_directory_screen.dart';
 
-/// Kartu sapaan pengguna dan pusat navigasi cepat ke seluruh fitur utama
-/// CampuShift (Modul 1–4) dalam satu ketukan.
 class QuickActions extends StatelessWidget {
   const QuickActions({super.key, required this.displayName, this.onSelectTab});
 

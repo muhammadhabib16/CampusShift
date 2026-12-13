@@ -7,20 +7,16 @@ import '../services/handover_service.dart';
 import '../services/meetup_repository.dart';
 import '../utils/error_message.dart';
 
-/// ViewModel Utama Modul 4: Serah Terima QR & Reputasi (FR-17 s/d FR-22).
-/// Mengimplementasikan pola MVVM: View hanya membaca data dan meneruskan aksi pengguna ke sini.
 class HandoverViewModel extends ChangeNotifier {
   final HandoverService _service = HandoverService();
   final MeetupRepository _meetupRepo = MeetupRepository();
 
-  // --- State Utama ---
   List<Meetup> _confirmedMeetups = [];
   HandoverTokenModel? _activeToken;
   List<HandoverProofModel> _completedProofs = [];
   List<ReviewModel> _receivedReviews = [];
   List<ReviewModel> _myReviews = [];
 
-  // --- UI States ---
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _errorMessage;
@@ -28,7 +24,6 @@ class HandoverViewModel extends ChangeNotifier {
   bool _handoverSuccess = false;
   HandoverProofModel? _lastCompletedProof;
 
-  // Getters
   List<Meetup> get confirmedMeetups => _confirmedMeetups;
   HandoverTokenModel? get activeToken => _activeToken;
   List<HandoverProofModel> get completedProofs => _completedProofs;
@@ -42,14 +37,12 @@ class HandoverViewModel extends ChangeNotifier {
   bool get handoverSuccess => _handoverSuccess;
   HandoverProofModel? get lastCompletedProof => _lastCompletedProof;
 
-  /// Perhitungan Rata-rata Skor Reputasi (BR-25)
   double get averageRating {
     if (_receivedReviews.isEmpty) return 0.0;
     final total = _receivedReviews.fold(0, (sum, r) => sum + r.rating);
     return total / _receivedReviews.length;
   }
 
-  /// Distribusi Bintang (1 s/d 5)
   Map<int, int> get ratingDistribution {
     final dist = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
     for (final r in _receivedReviews) {
@@ -60,10 +53,6 @@ class HandoverViewModel extends ChangeNotifier {
     return dist;
   }
 
-  // ===========================================================================
-  // DATA LOADING
-  // ===========================================================================
-
   Future<void> loadInitialData([int? currentUserId]) async {
     final resolvedUserId = currentUserId ?? MeetupRepository.currentUserId;
     _isLoading = true;
@@ -71,7 +60,7 @@ class HandoverViewModel extends ChangeNotifier {
 
     try {
       _meetupRepo.ensureInitialized();
-      await _meetupRepo.refresh(); // mode server: pertemuan terbaru
+      await _meetupRepo.refresh();
       _confirmedMeetups = _meetupRepo
           .getAllMeetups()
           .where((m) => m.isDikonfirmasi)
@@ -106,11 +95,6 @@ class HandoverViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ===========================================================================
-  // FR-17: CREATE & DELETE QR SESSION
-  // ===========================================================================
-
-  /// Create QR Token (Masa berlaku 5 menit, BR-21)
   Future<void> createQrSession(int meetupId) async {
     _isLoading = true;
     _handoverSuccess = false;
@@ -128,7 +112,6 @@ class HandoverViewModel extends ChangeNotifier {
     }
   }
 
-  /// Delete / Batalkan Sesi QR (Token dihapus, pertemuan tetap Dikonfirmasi, BR-21)
   Future<bool> cancelQrSession(int meetupId, String tokenId) async {
     _isLoading = true;
     notifyListeners();
@@ -152,7 +135,6 @@ class HandoverViewModel extends ChangeNotifier {
     }
   }
 
-  /// Polling Status Token per 3 detik (FR-21)
   Future<void> checkTokenStatus(int meetupId) async {
     if (_activeToken == null) return;
     try {
@@ -179,10 +161,6 @@ class HandoverViewModel extends ChangeNotifier {
       }
     } catch (_) {}
   }
-
-  // ===========================================================================
-  // FR-18: SCAN & VALIDASI QR
-  // ===========================================================================
 
   Future<Map<String, dynamic>> validateAndCompleteHandover({
     required int meetupId,
@@ -218,10 +196,6 @@ class HandoverViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-  // ===========================================================================
-  // FR-20: ULASAN
-  // ===========================================================================
 
   Future<Map<String, dynamic>> submitReview({
     required int meetupId,
@@ -286,7 +260,6 @@ class HandoverViewModel extends ChangeNotifier {
     }
   }
 
-  // Simulasi helper
   void simulateScanSuccess(int meetupId) {
     _service.simulateScanSuccess(meetupId);
     checkTokenStatus(meetupId);

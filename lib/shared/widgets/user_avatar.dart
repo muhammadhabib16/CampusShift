@@ -3,15 +3,12 @@ import 'package:flutter/material.dart';
 import '../../theme/app_tokens.dart';
 import '../../utils/formatters.dart';
 
-/// Inisial dari nama (maks. 2 huruf), mis. "Muhammad Habib" → "MH".
 String initialsOf(String name) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
   if (parts.isEmpty) return '?';
   return parts.take(2).map((p) => p[0].toUpperCase()).join();
 }
 
-/// Foto profil bulat dengan inisial sebagai cadangan bila foto kosong atau
-/// gagal dimuat. Satu-satunya widget avatar pengguna di aplikasi.
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
     super.key,
@@ -24,7 +21,6 @@ class ProfileAvatar extends StatelessWidget {
   final String name;
   final String? imageUrl;
 
-  /// Gambar lokal (mis. foto yang baru dipilih); diutamakan atas [imageUrl].
   final ImageProvider? image;
   final double radius;
 
@@ -52,7 +48,6 @@ class ProfileAvatar extends StatelessWidget {
   }
 }
 
-/// Avatar + nama + subjudul dalam satu baris (Section 4.3).
 class AvatarWithName extends StatelessWidget {
   const AvatarWithName({
     super.key,
@@ -130,7 +125,6 @@ class AvatarWithName extends StatelessWidget {
   }
 }
 
-/// Tampilan bintang reputasi atau input interaktif dengan skor desimal dan ulasan (Section 4.3).
 class RatingStars extends StatelessWidget {
   const RatingStars({
     super.key,
@@ -178,8 +172,6 @@ class RatingStars extends StatelessWidget {
         Icon(Icons.star_rounded, color: AppColors.accent, size: size),
         if (showText) ...[
           const SizedBox(width: 4),
-          // Flexible: teks dipotong (…) alih-alih overflow saat ruang sempit
-          // atau ukuran font sistem besar.
           Flexible(
             child: Text(
               formatSkor(rating, reviewCount),

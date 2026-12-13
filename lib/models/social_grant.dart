@@ -5,11 +5,11 @@ class SocialGrant {
   final double ownerReputation;
   final String title;
   final String description;
-  final String category; // Buku & Referensi, Furnitur Kos, Elektronik, Alat Perkuliahan
-  final String condition; // Baru, Sangat Baik, Baik, Cukup
-  final List<String> photoUrls; // 2-3 foto kamera (FR-02)
-  final String status; // Available, Reserved, Completed, Archived
-  final String listingType; // Hibah / Jual
+  final String category;
+  final String condition;
+  final List<String> photoUrls;
+  final String status;
+  final String listingType;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -30,7 +30,6 @@ class SocialGrant {
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
 
-  // Getter kompatibilitas dengan kode lama
   String get itemId => id;
   String get donorId => ownerUserId;
   String get donorName => ownerName;

@@ -5,8 +5,6 @@ import '../models/public_profile.dart';
 import '../services/user_profile_service.dart';
 import '../utils/error_message.dart';
 
-/// State layar profil publik. Dibuat per layar (bukan global) karena setiap
-/// layar menampilkan pengguna yang berbeda.
 class PublicProfileViewModel extends ChangeNotifier {
   PublicProfileViewModel({required this.userId, UserProfileService? service})
     : _service = service ?? UserProfileService();
@@ -33,7 +31,6 @@ class PublicProfileViewModel extends ChangeNotifier {
       try {
         _listings = await _service.getActiveListings(userId);
       } catch (_) {
-        // Daftar barang bersifat pelengkap; profil tetap ditampilkan.
         _listings = const [];
       }
     } catch (e) {

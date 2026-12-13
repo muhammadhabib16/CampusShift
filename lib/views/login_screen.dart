@@ -56,7 +56,6 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
       ).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
     } else {
-      // BR-A3: Pesan login gagal bersifat umum
       final msg = authViewModel.message?.isNotEmpty == true
           ? authViewModel.message!
           : 'Email, NIM, atau kata sandi tidak sesuai. Silakan periksa kembali.';
@@ -86,21 +85,30 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Ringan dengan Logo Brand
                 Center(
                   child: Column(
                     children: [
                       Container(
-                        width: 64,
-                        height: 64,
+                        width: 72,
+                        height: 72,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryContainer,
-                          borderRadius: AppRadius.large,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: AppElevation.softShadow,
                         ),
-                        child: const Icon(
-                          Icons.recycling_rounded,
-                          size: 36,
-                          color: AppColors.primary,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            'assets/images/app_logo.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: AppColors.primaryContainer,
+                              child: const Icon(
+                                Icons.recycling_rounded,
+                                size: 36,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),

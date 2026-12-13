@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../theme/status_style.dart';
 
-/// Pemetaan data barter ke tampilan (ikon & warna).
 class BarterVisuals {
   BarterVisuals._();
 

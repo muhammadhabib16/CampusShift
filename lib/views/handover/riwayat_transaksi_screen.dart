@@ -9,8 +9,6 @@ import 'review_form_screen.dart';
 import '../../shared/widgets/user_link.dart';
 import '../../theme/app_tokens.dart';
 
-/// FR-19 [W]: Pengguna dapat melihat riwayat transaksi selesai beserta bukti serah terima digital
-/// yang memuat barang, kedua pihak, titik temu, jalur transaksi, dan waktu validasi (BR-24).
 class RiwayatTransaksiScreen extends StatefulWidget {
   const RiwayatTransaksiScreen({super.key});
 
@@ -239,7 +237,6 @@ class _RiwayatTransaksiScreenState extends State<RiwayatTransaksiScreen> {
                     ? proof.requesterId
                     : proof.ownerId;
 
-                // Cek apakah ulasan sudah pernah diberikan
                 final hasReviewed = vm.myReviews.any(
                   (r) => r.meetupId == proof.meetupId,
                 );

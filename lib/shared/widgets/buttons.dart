@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_tokens.dart';
 
-/// Tombol primer standar CampuShift: tinggi 52, lebar penuh, loading spinner di dalam,
-/// mencegah ketukan ganda saat loading atau disabled.
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
     super.key,
@@ -71,7 +69,6 @@ class AppPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Tombol sekunder (outlined) standar CampuShift: tinggi 52, radius 12.
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
     super.key,
@@ -134,7 +131,6 @@ class AppSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Tombol teks ringan untuk aksi sekunder (misal: "Lewati", "Lihat Semua").
 class AppTextButton extends StatelessWidget {
   const AppTextButton({
     super.key,

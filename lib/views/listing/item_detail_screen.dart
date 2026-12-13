@@ -31,8 +31,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         ? item.photoUrls
         : ['https://via.placeholder.com/600x450'];
     final isGrant = item.listingType == 'Hibah';
-    // Pemilik tidak dapat bertransaksi dengan barangnya sendiri (BR-08/14/27),
-    // dan hanya barang Available yang dapat diajukan.
     final currentUserId = context.watch<AuthViewModel>().currentUser?.id;
     final isOwner = currentUserId != null && currentUserId == item.ownerId;
     final isAvailable = item.status == 'Available';
@@ -64,7 +62,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Galeri Foto Barang dengan Indikator Titik (Section 5.2)
             SizedBox(
               height: 280,
               width: double.infinity,
@@ -133,7 +130,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Badges: Status, Kondisi Fisik, Kategori
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
@@ -202,7 +198,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  // Judul dan Harga
                   Text(
                     item.title,
                     style: const TextStyle(
@@ -215,7 +210,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   PriceTag(price: item.price, isGrant: isGrant, fontSize: 20),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Penjual Info
                   AppCard(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     onTap: int.tryParse(item.ownerId) == null
@@ -244,7 +238,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Zona Safe-Meet Card
                   AppCard(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Column(
@@ -291,7 +284,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Deskripsi & Kondisi Fisik
                   const Text(
                     'Deskripsi & Kondisi Fisik',
                     style: TextStyle(
@@ -319,7 +311,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         ),
       ),
 
-      // Bottom Action Bar dengan SafeArea
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: const BoxDecoration(
@@ -386,7 +377,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                             : Icons.handshake_outlined,
                         onPressed: () {
                           if (isGrant) {
-                            // FR-23: langsung ke form klaim untuk barang ini.
                             Navigator.push(
                               context,
                               MaterialPageRoute(

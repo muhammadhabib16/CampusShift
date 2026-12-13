@@ -5,8 +5,6 @@ import '../../shared/widgets/shared_widgets.dart';
 import '../../theme/app_tokens.dart';
 import '../listing/add_listing_screen.dart';
 
-/// Baris atas Beranda: identitas brand, pintasan pasang listing, notifikasi,
-/// dan bilah pencarian cepat yang langsung membuka tab Katalog.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, this.onSelectTab});
 
@@ -29,17 +27,26 @@ class HomeHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryContainer,
-                  borderRadius: AppRadius.medium,
-                ),
-                child: const Icon(
-                  Icons.recycling_rounded,
-                  color: AppColors.primary,
-                  size: 22,
+              ClipRRect(
+                borderRadius: AppRadius.medium,
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 38,
+                  height: 38,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: AppRadius.medium,
+                    ),
+                    child: const Icon(
+                      Icons.recycling_rounded,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -94,7 +101,6 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          // Bilah pencarian cepat menuju Katalog
           Material(
             color: AppColors.surfaceVariant,
             borderRadius: AppRadius.pill,

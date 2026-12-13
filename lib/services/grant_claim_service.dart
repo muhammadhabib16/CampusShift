@@ -3,19 +3,6 @@ import 'api_client.dart';
 import 'backend.dart';
 import 'social_grant_service.dart';
 
-/// Klaim Hibah Sosial (Modul 5) — kontrak `be-campusshift/src/routes/claim.routes.js`:
-/// - `POST   /claims`              { item_id, urgency_category, justification_text }
-/// - `GET    /claims/me`           klaim milik pemohon
-/// - `GET    /items/:id/claims`    antrean klaim satu barang (khusus donatur)
-/// - `PUT    /claims/:id`          sunting klaim Pending
-/// - `DELETE /claims/:id`          hapus klaim Pending
-/// - `PUT    /claims/:id/approve`  donatur menyetujui
-/// - `PUT    /claims/:id/reject`   donatur menolak { reason? }
-/// - `PUT    /claims/:id/cancel`   batalkan klaim Approved { reason? }
-///
-/// Bila pengguna sudah login, semua operasi memakai backend dan error dari
-/// server (mis. batas 3 klaim aktif) diteruskan ke ViewModel. Data lokal
-/// `_claimsDb` hanya dipakai pada mode demo tanpa login.
 class GrantClaimService {
   GrantClaimService({ApiClient? apiClient})
     : _apiClient =
@@ -120,8 +107,6 @@ class GrantClaimService {
     return list;
   }
 
-  /// Antrean seluruh barang Hibah milik donatur yang login. Backend belum
-  /// punya endpoint gabungan, jadi antrean tiap barang diambil satu per satu.
   Future<List<GrantClaim>> fetchAllDonorQueue({String? donorUserId}) async {
     final List<GrantClaim> list = [];
     if (await _isLoggedIn()) {
@@ -339,8 +324,6 @@ class GrantClaimService {
     return updated;
   }
 
-  /// Menautkan klaim ke jadwal pengambilan (Safe Meet). Backend mencatat
-  /// relasi ini dari sisi meetup (`claim_id`), jadi di sini cukup lokal.
   Future<GrantClaim> attachMeetupId(String claimId, String meetupId) async {
     final index = _claimsDb.indexWhere((c) => c.id == claimId);
     if (index == -1) throw Exception('Data klaim tidak ditemukan.');

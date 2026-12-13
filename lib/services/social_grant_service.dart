@@ -2,11 +2,6 @@ import '../models/social_grant.dart';
 import 'api_client.dart';
 import 'backend.dart';
 
-/// Sumber data Hibah Sosial (Modul 5).
-///
-/// Bila pengguna sudah login (ada JWT), data diambil dari backend
-/// `GET /api/items?type=Hibah`. Data contoh `_seedGrants` hanya dipakai pada
-/// mode demo tanpa login.
 class SocialGrantService {
   SocialGrantService({ApiClient? apiClient})
     : _apiClient =

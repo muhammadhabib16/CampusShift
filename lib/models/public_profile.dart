@@ -1,7 +1,5 @@
 import 'review_model.dart';
 
-/// Profil publik pengguna (`GET /users/:id/profile`): identitas, reputasi,
-/// jumlah transaksi selesai, dan ulasan yang diterima.
 class PublicProfile {
   const PublicProfile({
     required this.id,
@@ -24,12 +22,10 @@ class PublicProfile {
   final DateTime? joinedAt;
   final int completedDeals;
 
-  /// Null bila belum ada ulasan.
   final double? averageRating;
   final int reviewCount;
   final List<ReviewModel> reviews;
 
-  /// Jumlah ulasan per bintang (5..1) dari ulasan yang dimuat.
   Map<int, int> get ratingDistribution {
     final dist = {for (var s = 1; s <= 5; s++) s: 0};
     for (final r in reviews) {

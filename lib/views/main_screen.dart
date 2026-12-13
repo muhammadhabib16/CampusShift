@@ -20,8 +20,6 @@ import 'listing/catalog_screen.dart';
 import 'profile_screen.dart';
 import 'safe_meet/my_meetups_screen.dart';
 
-/// Kerangka utama setelah login: lima tab dengan navigasi bawah yang jelas
-/// dan transisi halus antar tab sambil mempertahankan state tiap layar.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -59,12 +57,10 @@ class _MainScreenState extends State<MainScreen>
 
     final user = context.read<AuthViewModel>().currentUser;
 
-    // Harus sebelum frame pertama: layar pertemuan membaca ID ini saat build.
     if (user != null) _bindMeetupUser(user);
 
     ConnectivityService.instance.onReconnect = _reloadAfterReconnect;
 
-    // ViewModel memanggil notifyListeners, jadi ditunda setelah build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<HomeViewModel>().loadLatestListings();
@@ -84,8 +80,6 @@ class _MainScreenState extends State<MainScreen>
     super.dispose();
   }
 
-  /// Pertemuan dicatat atas nama pengguna yang login. Pada mode uji tanpa
-  /// server, nilai bawaan repository tetap dipakai.
   void _bindMeetupUser(User user) {
     MeetupRepository.setCurrentUser(
       id: int.tryParse(user.id) ?? MeetupRepository.currentUserId,
@@ -94,8 +88,6 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-  /// Data milik pengguna. ViewModel bisa dibuat sebelum login, sehingga
-  /// dimuat ulang di sini dari server.
   void _loadSignedInData(User user) {
     context.read<AuthViewModel>().refreshProfile();
     MeetupRepository().refresh();

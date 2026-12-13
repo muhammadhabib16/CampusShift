@@ -1,4 +1,3 @@
-/// Data pengguna yang sedang login (Modul Pendukung: Autentikasi).
 class User {
   final String id;
   final String fullName;
@@ -6,10 +5,8 @@ class User {
   final String email;
   final String phone;
 
-  /// Bio singkat (maks. 160 karakter), tampil di profil publik.
   final String bio;
 
-  /// URL foto profil; null bila belum ada.
   final String? photoUrl;
 
   const User({

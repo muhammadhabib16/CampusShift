@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/app_strings.dart';
 import '../../theme/app_tokens.dart';
 
-/// SnackBar terpusat CampuShift dengan 3 varian: Sukses, Error, dan Info (Section 4.3).
 abstract final class AppSnackBar {
   static void showSuccess(BuildContext context, String message) {
     _showCustom(
@@ -35,7 +34,6 @@ abstract final class AppSnackBar {
     );
   }
 
-  /// Kompatibilitas mundur
   static void show(
     BuildContext context,
     String message, {
@@ -85,10 +83,6 @@ abstract final class AppSnackBar {
   }
 }
 
-/// Dialog konfirmasi aksi destruktif terpusat (Section 4.3).
-/// - Hapus: tombol merah dengan ikon tong sampah.
-/// - Batal: tombol netral dengan ikon batal.
-/// Keduanya menjelaskan konsekuensinya dengan jelas.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,

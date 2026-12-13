@@ -5,14 +5,13 @@ class ItemModel {
   final String title;
   final String description;
   final String category;
-  final String listingType; // 'Jual' atau 'Hibah'
+  final String listingType;
   final int price;
   final bool isBarterOpen;
   final String condition;
   final List<String> photoUrls;
-  final String status; // Available, Reserved, Completed, Archived
+  final String status;
 
-  /// Waktu terakhir listing dibuat/disunting (FR-05: dasar Stale Alert 14 hari).
   final DateTime? lastListingUpdateAt;
 
   ItemModel({

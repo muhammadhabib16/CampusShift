@@ -18,8 +18,6 @@ class LocationResult {
 }
 
 class LocationService {
-  // Koordinat default kampus (contoh: Universitas Andalas / UI / Kampus Umum)
-  // sebagai acuan posisi mahasiswa
   static const double defaultCampusLat = -0.9144;
   static const double defaultCampusLng = 100.4601;
 
