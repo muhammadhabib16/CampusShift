@@ -165,6 +165,7 @@ class NotificationCenter extends ChangeNotifier {
               id: n.key.hashCode,
               title: n.title,
               body: n.body,
+              module: _moduleFor(n),
             );
           }
           _notifiedKeys.addAll(fresh.map((n) => n.key));
@@ -201,6 +202,20 @@ class NotificationCenter extends ChangeNotifier {
   void dispose() {
     stop();
     super.dispose();
+  }
+
+  static NotificationModule _moduleFor(AppNotification n) {
+    switch (n.type) {
+      case AppNotificationType.meetup:
+        return n.key.contains('-Selesai-')
+            ? NotificationModule.handover
+            : NotificationModule.safeMeet;
+      case AppNotificationType.barter:
+        return NotificationModule.barter;
+      case AppNotificationType.claim:
+      case AppNotificationType.incomingClaim:
+        return NotificationModule.socialGrant;
+    }
   }
 
   static List<Map<String, dynamic>> _list(dynamic v) => v is List

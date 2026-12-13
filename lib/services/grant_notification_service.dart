@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../models/grant_claim.dart';
+import 'notification_service.dart';
 
 class GrantNotificationService {
   static final GrantNotificationService _instance = GrantNotificationService._internal();
@@ -85,5 +88,14 @@ class GrantNotificationService {
       'referenceId': referenceId,
       'timestamp': DateTime.now().toIso8601String(),
     });
+    unawaited(
+      NotificationService.showPopup(
+        id: 'grant-$referenceId-${DateTime.now().millisecondsSinceEpoch}'
+            .hashCode,
+        title: title,
+        body: body,
+        module: NotificationModule.socialGrant,
+      ),
+    );
   }
 }
