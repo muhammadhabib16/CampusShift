@@ -24,6 +24,28 @@ Hanya ada satu jenis akun (Mahasiswa). Dalam setiap transaksi, pengguna berperan
 
 Spesifikasi lengkap ada di [PRD v1.3](docs/prd/prd.md) ([versi PDF](docs/prd/PRD_CampusShift_Kelompok_3_v1.3.pdf)).
 
+## Download & Panduan Instalasi (Android)
+
+Aplikasi **CampuShift** untuk perangkat Android (Android 8.0 / API 26 ke atas) dapat diunduh langsung melalui **GitHub Releases** tanpa memerlukan Google Play Store:
+
+- **Halaman Rilis Terbaru:** [Download CampuShift APK (Latest Release)](https://github.com/muhammadhabib16/CampusShift/releases/latest)
+- **Daftar Semua Versi:** [Semua Rilis CampuShift](https://github.com/muhammadhabib16/CampusShift/releases)
+
+### Memilih File APK
+Pada halaman rilis terbaru, pilih salah satu file berikut di bagian **Assets**:
+- **`CampuShift-vX.Y.Z-arm64-v8a.apk`** *(Direkomendasikan)* — ukuran lebih ringan, cocok untuk mayoritas HP Android modern (64-bit).
+- **`CampuShift-vX.Y.Z-universal.apk`** — kompatibel untuk seluruh tipe perangkat Android (jika file `arm64-v8a` tidak cocok).
+
+### Langkah Instalasi di HP Android
+1. Buka link [Rilis Terbaru CampuShift](https://github.com/muhammadhabib16/CampusShift/releases/latest) melalui browser di HP Android Anda.
+2. Ketuk file APK yang diinginkan pada bagian **Assets** untuk mengunduh.
+3. Setelah selesai diunduh, buka file `.apk` tersebut melalui notifikasi unduhan atau aplikasi **File Manager**.
+4. Jika muncul permintaan izin *"Instal aplikasi yang tidak dikenal"* (*Install from Unknown Sources*), ketuk **Setelan** lalu aktifkan izin untuk browser / File Manager Anda.
+5. Ketuk **Instal** (*Install*). Jika muncul peringatan **Google Play Protect** (normal untuk aplikasi di luar Play Store), pilih **Detail lainnya → Tetap instal** (*Install anyway*).
+6. Setelah selesai, buka aplikasi **CampuShift** dan daftar/masuk menggunakan akun mahasiswa (`@student.unand.ac.id`).
+
+> Aplikasi secara default sudah terhubung ke server produksi (`https://campusshift-api.habibdev.site/api`), sehingga dapat langsung digunakan tanpa konfigurasi tambahan.
+
 ## Tim & Pembagian Modul
 
 | Modul | Penanggung Jawab | NIM | Fokus |
@@ -96,13 +118,20 @@ flutter pub get
 flutter run
 ```
 
-**Backend:** kode backend tidak berada di repository ini. Jalankan server backend di port `3000` terlebih dahulu; hubungi Bayu atau Habib untuk akses dan konfigurasinya. Alamat API diatur di [`lib/services/auth_service.dart`](lib/services/auth_service.dart):
+**Backend:** secara default aplikasi terhubung ke server produksi di [`lib/services/api_config.dart`](lib/services/api_config.dart) (`https://campusshift-api.habibdev.site/api`). Untuk pengembangan lokal, Anda dapat menimpanya saat menjalankan aplikasi dengan `--dart-define=API_BASE_URL=http://10.0.2.2:5000/api`.
 
-| Lingkungan | Base URL |
-|---|---|
-| Emulator Android | `http://10.0.2.2:3000/api/auth` |
-| Selain Android (mis. iOS simulator, desktop) | `http://127.0.0.1:3000/api/auth` |
-| Perangkat Android fisik | Ganti dengan IP LAN komputer yang menjalankan backend |
+### Rilis Versi Baru (Otomatis via GitHub Actions)
+
+Pipeline [`.github/workflows/release.yml`](.github/workflows/release.yml) akan otomatis menjalankan `flutter test`, membangun APK (`arm64-v8a` & `universal`), dan mempublikasikannya ke **GitHub Releases** setiap kali ada tag versi `v*`:
+
+```bash
+# 1. Naikkan versi di pubspec.yaml (mis. 1.0.1+2), lalu commit & push
+# 2. Buat dan push tag versi baru
+git tag v1.0.1
+git push origin main v1.0.1
+```
+
+Atau jalankan secara manual lewat tab **Actions → Build & Release Android APK → Run workflow**.
 
 ## Alur Kerja Git
 
