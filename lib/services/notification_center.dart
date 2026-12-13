@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'backend.dart';
+import 'notification_service.dart';
 
 enum AppNotificationType { meetup, barter, claim, incomingClaim }
 
@@ -41,7 +42,7 @@ class AppNotification {
 class NotificationCenter extends ChangeNotifier {
   NotificationCenter();
 
-  static const Duration pollInterval = Duration(seconds: 60);
+  static const Duration pollInterval = Duration(seconds: 15);
   static const Duration maxAge = Duration(days: 30);
   static const int maxItems = 50;
 
@@ -51,6 +52,7 @@ class NotificationCenter extends ChangeNotifier {
   String? _userId;
   DateTime? _baseline;
   Set<String> _readKeys = {};
+  Set<String> _notifiedKeys = {};
   Timer? _timer;
 
   void Function(int index)? onSelectTab;
@@ -62,11 +64,13 @@ class NotificationCenter extends ChangeNotifier {
 
   String get _readKey => 'notif_read_$_userId';
   String get _baselineKey => 'notif_baseline_$_userId';
+  String get _notifiedKey => 'notif_shown_$_userId';
 
   Future<void> start(String userId) async {
     if (_userId != userId) {
       _items = const [];
       _readKeys = {};
+      _notifiedKeys = {};
       _baseline = null;
       _userId = userId;
       await _loadPrefs();
@@ -85,6 +89,7 @@ class NotificationCenter extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _readKeys = (prefs.getStringList(_readKey) ?? const []).toSet();
+      _notifiedKeys = (prefs.getStringList(_notifiedKey) ?? const []).toSet();
       final base = prefs.getString(_baselineKey);
       _baseline = base == null ? null : DateTime.tryParse(base);
     } catch (_) {
@@ -96,7 +101,9 @@ class NotificationCenter extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final visible = _items.map((n) => n.key).toSet();
       _readKeys.retainWhere(visible.contains);
+      _notifiedKeys.retainWhere(visible.contains);
       await prefs.setStringList(_readKey, _readKeys.toList());
+      await prefs.setStringList(_notifiedKey, _notifiedKeys.toList());
       if (_baseline != null) {
         await prefs.setString(_baselineKey, _baseline!.toIso8601String());
       }
@@ -142,7 +149,26 @@ class NotificationCenter extends ChangeNotifier {
           )
           .toList();
       _error = null;
-      if (isFirstLoad) await _savePrefs();
+
+      if (isFirstLoad) {
+        _notifiedKeys.addAll(_items.map((n) => n.key));
+        await _savePrefs();
+      } else {
+        final fresh = _items
+            .where((n) => !n.isRead && !_notifiedKeys.contains(n.key))
+            .toList();
+        if (fresh.isNotEmpty) {
+          for (final n in fresh.take(3)) {
+            await NotificationService.showPopup(
+              id: n.key.hashCode,
+              title: n.title,
+              body: n.body,
+            );
+          }
+          _notifiedKeys.addAll(fresh.map((n) => n.key));
+          await _savePrefs();
+        }
+      }
     } catch (e) {
       _error = 'Gagal memuat notifikasi. Tarik ke bawah untuk mencoba lagi.';
     } finally {

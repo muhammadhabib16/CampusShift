@@ -20,7 +20,9 @@ class PushService {
     'campusshift_push',
     'Aktivitas Transaksi',
     description: 'Ajakan pertemuan, tawaran barter, dan status klaim hibah',
-    importance: Importance.high,
+    importance: Importance.max,
+    playSound: true,
+    enableVibration: true,
   );
 
   static final FlutterLocalNotificationsPlugin _local =
@@ -37,11 +39,22 @@ class PushService {
       await Firebase.initializeApp();
       FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
-      await _local
+      const initSettings = InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        ),
+      );
+      await _local.initialize(settings: initSettings);
+
+      final androidPlugin = _local
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.createNotificationChannel(_channel);
+          >();
+      await androidPlugin?.createNotificationChannel(_channel);
+      await androidPlugin?.requestNotificationsPermission();
 
       FirebaseMessaging.onMessage.listen(_showForeground);
 
@@ -60,7 +73,11 @@ class PushService {
   static Future<void> registerDevice() async {
     if (!_ready) return;
     try {
-      await FirebaseMessaging.instance.requestPermission();
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) await _sendToken(token);
 
@@ -118,8 +135,17 @@ class PushService {
           _channel.id,
           _channel.name,
           channelDescription: _channel.description,
-          importance: Importance.high,
-          priority: Priority.high,
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          enableVibration: true,
+          icon: '@mipmap/ic_launcher',
+          styleInformation: BigTextStyleInformation(notification.body ?? ''),
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
         ),
       ),
     );

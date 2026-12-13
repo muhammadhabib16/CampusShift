@@ -8,15 +8,42 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
+  static bool _initialized = false;
+
+  static const AndroidNotificationChannel _activityChannel =
+      AndroidNotificationChannel(
+        'campusshift_activity_alerts',
+        'Notifikasi Aktivitas CampuShift',
+        description:
+            'Pop-up untuk ajakan pertemuan, tawaran barter, klaim hibah, dan serah terima',
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+      );
+
+  static const AndroidNotificationChannel _staleChannel =
+      AndroidNotificationChannel(
+        'stale_alert_channel',
+        'Stale Listing Alerts',
+        description: 'Notifikasi untuk barang yang lama belum terjual',
+        importance: Importance.high,
+        playSound: true,
+        enableVibration: true,
+      );
+
   static Future<void> init() async {
-    if (kIsWeb) return;
+    if (kIsWeb || _initialized) return;
 
     try {
       const AndroidInitializationSettings androidSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
 
       const DarwinInitializationSettings iosSettings =
-          DarwinInitializationSettings();
+          DarwinInitializationSettings(
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+          );
 
       const InitializationSettings initSettings = InitializationSettings(
         android: androidSettings,
@@ -24,8 +51,60 @@ class NotificationService {
       );
 
       await _notificationsPlugin.initialize(settings: initSettings);
-    } catch (_) {
-    }
+
+      final androidPlugin = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await androidPlugin?.createNotificationChannel(_activityChannel);
+      await androidPlugin?.createNotificationChannel(_staleChannel);
+      await androidPlugin?.requestNotificationsPermission();
+
+      _initialized = true;
+    } catch (_) {}
+  }
+
+  static Future<void> showPopup({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (kIsWeb) return;
+    try {
+      if (!_initialized) await init();
+
+      final AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            _activityChannel.id,
+            _activityChannel.name,
+            channelDescription: _activityChannel.description,
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: true,
+            enableVibration: true,
+            ticker: title,
+            icon: '@mipmap/ic_launcher',
+            styleInformation: BigTextStyleInformation(body),
+          );
+
+      const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
+
+      await _notificationsPlugin.show(
+        id: id & 0x7fffffff,
+        title: title,
+        body: body,
+        payload: payload,
+        notificationDetails: NotificationDetails(
+          android: androidDetails,
+          iOS: iosDetails,
+        ),
+      );
+    } catch (_) {}
   }
 
   static const Duration staleAfter = Duration(days: 14);
@@ -48,18 +127,18 @@ class NotificationService {
     if (stale.isEmpty) return;
 
     try {
+      if (!_initialized) await init();
       final prefs = await SharedPreferences.getInstance();
-      const AndroidNotificationDetails androidDetails =
+      final AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-            'stale_alert_channel',
-            'Stale Listing Alerts',
-            channelDescription:
-                'Notifikasi untuk barang yang lama belum terjual',
+            _staleChannel.id,
+            _staleChannel.name,
+            channelDescription: _staleChannel.description,
             importance: Importance.high,
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',
           );
-      const NotificationDetails platformDetails = NotificationDetails(
+      final NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
       );
 
@@ -78,7 +157,6 @@ class NotificationService {
         );
         await prefs.setBool(key, true);
       }
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 }
