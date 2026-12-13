@@ -8,22 +8,61 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'backend.dart';
 
+const AndroidNotificationChannel _pushChannel = AndroidNotificationChannel(
+  'campusshift_push',
+  'Aktivitas Transaksi',
+  description: 'Ajakan pertemuan, tawaran barter, dan status klaim hibah',
+  importance: Importance.max,
+  playSound: true,
+  enableVibration: true,
+);
+
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
+  if (message.notification != null) return;
+
+  final title = '${message.data['title'] ?? ''}'.trim();
+  final body = '${message.data['body'] ?? ''}'.trim();
+  if (title.isEmpty && body.isEmpty) return;
+
+  final plugin = FlutterLocalNotificationsPlugin();
+  const initSettings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+  );
+  await plugin.initialize(settings: initSettings);
+  await plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
+      ?.createNotificationChannel(_pushChannel);
+
+  await plugin.show(
+    id:
+        (message.messageId ?? '${DateTime.now().microsecondsSinceEpoch}')
+            .hashCode &
+        0x7fffffff,
+    title: title.isEmpty ? 'CampuShift' : title,
+    body: body,
+    payload: jsonEncode(message.data),
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        _pushChannel.id,
+        _pushChannel.name,
+        channelDescription: _pushChannel.description,
+        importance: Importance.max,
+        priority: Priority.max,
+        playSound: true,
+        enableVibration: true,
+        icon: '@mipmap/ic_launcher',
+        styleInformation: BigTextStyleInformation(body),
+      ),
+    ),
+  );
 }
 
 class PushService {
   PushService._();
-
-  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
-    'campusshift_push',
-    'Aktivitas Transaksi',
-    description: 'Ajakan pertemuan, tawaran barter, dan status klaim hibah',
-    importance: Importance.max,
-    playSound: true,
-    enableVibration: true,
-  );
 
   static final FlutterLocalNotificationsPlugin _local =
       FlutterLocalNotificationsPlugin();
@@ -47,13 +86,25 @@ class PushService {
           requestSoundPermission: true,
         ),
       );
-      await _local.initialize(settings: initSettings);
+      await _local.initialize(
+        settings: initSettings,
+        onDidReceiveNotificationResponse: (response) {
+          final payload = response.payload;
+          if (payload == null || payload.isEmpty) return;
+          try {
+            final decoded = jsonDecode(payload);
+            if (decoded is Map) {
+              onTap?.call(Map<String, dynamic>.from(decoded));
+            }
+          } catch (_) {}
+        },
+      );
 
       final androidPlugin = _local
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
-      await androidPlugin?.createNotificationChannel(_channel);
+      await androidPlugin?.createNotificationChannel(_pushChannel);
       await androidPlugin?.requestNotificationsPermission();
 
       FirebaseMessaging.onMessage.listen(_showForeground);
@@ -120,27 +171,31 @@ class PushService {
   }
 
   static Future<void> _showForeground(RemoteMessage message) async {
-    final notification = message.notification;
-    if (notification == null) return;
+    final title = (message.notification?.title ?? '${message.data['title'] ?? ''}')
+        .trim();
+    final body = (message.notification?.body ?? '${message.data['body'] ?? ''}')
+        .trim();
+    if (title.isEmpty && body.isEmpty) return;
+
     await _local.show(
       id:
           (message.messageId ?? '${DateTime.now().microsecondsSinceEpoch}')
               .hashCode &
           0x7fffffff,
-      title: notification.title,
-      body: notification.body,
+      title: title.isEmpty ? 'CampuShift' : title,
+      body: body,
       payload: jsonEncode(message.data),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _channel.id,
-          _channel.name,
-          channelDescription: _channel.description,
+          _pushChannel.id,
+          _pushChannel.name,
+          channelDescription: _pushChannel.description,
           importance: Importance.max,
           priority: Priority.max,
           playSound: true,
           enableVibration: true,
           icon: '@mipmap/ic_launcher',
-          styleInformation: BigTextStyleInformation(notification.body ?? ''),
+          styleInformation: BigTextStyleInformation(body),
         ),
         iOS: const DarwinNotificationDetails(
           presentAlert: true,
