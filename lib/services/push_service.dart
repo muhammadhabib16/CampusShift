@@ -7,15 +7,38 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'backend.dart';
+import 'notification_service.dart';
 
 const AndroidNotificationChannel _pushChannel = AndroidNotificationChannel(
-  'campusshift_push',
+  'campusshift_push_v2',
   'Aktivitas Transaksi',
   description: 'Ajakan pertemuan, tawaran barter, dan status klaim hibah',
   importance: Importance.max,
   playSound: true,
+  sound: NotificationService.customAndroidSound,
   enableVibration: true,
 );
+
+AndroidNotificationChannel _channelForPayload(Map<String, dynamic> data) {
+  switch ('${data['type'] ?? ''}'.toLowerCase()) {
+    case 'listing':
+      return NotificationService.listingChannel;
+    case 'meetup':
+      return '${data['status'] ?? ''}' == 'Selesai'
+          ? NotificationService.handoverChannel
+          : NotificationService.safeMeetChannel;
+    case 'barter':
+      return NotificationService.barterChannel;
+    case 'handover':
+    case 'review':
+      return NotificationService.handoverChannel;
+    case 'claim':
+    case 'grant':
+      return NotificationService.socialGrantChannel;
+    default:
+      return _pushChannel;
+  }
+}
 
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
@@ -31,11 +54,12 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
   );
   await plugin.initialize(settings: initSettings);
+  final channel = _channelForPayload(message.data);
   await plugin
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
       >()
-      ?.createNotificationChannel(_pushChannel);
+      ?.createNotificationChannel(channel);
 
   await plugin.show(
     id:
@@ -47,15 +71,22 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
     payload: jsonEncode(message.data),
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
-        _pushChannel.id,
-        _pushChannel.name,
-        channelDescription: _pushChannel.description,
+        channel.id,
+        channel.name,
+        channelDescription: channel.description,
         importance: Importance.max,
         priority: Priority.max,
         playSound: true,
+        sound: NotificationService.customAndroidSound,
         enableVibration: true,
         icon: '@mipmap/ic_launcher',
         styleInformation: BigTextStyleInformation(body),
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        sound: NotificationService.customIosSoundFile,
       ),
     ),
   );
@@ -104,7 +135,13 @@ class PushService {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
+      await androidPlugin?.deleteNotificationChannel(
+        channelId: 'campusshift_push',
+      );
       await androidPlugin?.createNotificationChannel(_pushChannel);
+      for (final channel in NotificationService.allModuleChannels) {
+        await androidPlugin?.createNotificationChannel(channel);
+      }
       await androidPlugin?.requestNotificationsPermission();
 
       FirebaseMessaging.onMessage.listen(_showForeground);
@@ -177,6 +214,7 @@ class PushService {
         .trim();
     if (title.isEmpty && body.isEmpty) return;
 
+    final channel = _channelForPayload(message.data);
     await _local.show(
       id:
           (message.messageId ?? '${DateTime.now().microsecondsSinceEpoch}')
@@ -187,12 +225,13 @@ class PushService {
       payload: jsonEncode(message.data),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _pushChannel.id,
-          _pushChannel.name,
-          channelDescription: _pushChannel.description,
+          channel.id,
+          channel.name,
+          channelDescription: channel.description,
           importance: Importance.max,
           priority: Priority.max,
           playSound: true,
+          sound: NotificationService.customAndroidSound,
           enableVibration: true,
           icon: '@mipmap/ic_launcher',
           styleInformation: BigTextStyleInformation(body),
@@ -201,6 +240,7 @@ class PushService {
           presentAlert: true,
           presentBadge: true,
           presentSound: true,
+          sound: NotificationService.customIosSoundFile,
         ),
       ),
     );
