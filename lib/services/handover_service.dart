@@ -11,6 +11,7 @@ import '../models/review_model.dart';
 import 'api_client.dart';
 import 'backend.dart';
 import 'meetup_repository.dart';
+import 'notification_service.dart';
 
 class HandoverService {
   static final HandoverService _instance = HandoverService._internal();
@@ -25,13 +26,40 @@ class HandoverService {
       FlutterLocalNotificationsPlugin();
   bool _notificationsInitialized = false;
 
+  static const AndroidNotificationChannel _handoverChannel =
+      AndroidNotificationChannel(
+        'handover_channel_v2',
+        'Serah Terima CampuShift',
+        description: 'Notifikasi penyelesaian serah terima dan ulasan',
+        importance: Importance.high,
+        playSound: true,
+        sound: NotificationService.customAndroidSound,
+        enableVibration: true,
+      );
+
   Future<void> initNotifications() async {
     if (_notificationsInitialized) return;
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
-    const initSettings = InitializationSettings(android: androidSettings);
+    const iosSettings = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+    const initSettings = InitializationSettings(
+      android: androidSettings,
+      iOS: iosSettings,
+    );
     await _notificationsPlugin.initialize(settings: initSettings);
+    final androidPlugin = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    await androidPlugin?.deleteNotificationChannel(
+      channelId: 'handover_channel',
+    );
+    await androidPlugin?.createNotificationChannel(_handoverChannel);
     _notificationsInitialized = true;
   }
 
@@ -617,14 +645,25 @@ class HandoverService {
   ) async {
     try {
       await initNotifications();
-      const androidDetails = AndroidNotificationDetails(
-        'handover_channel',
-        'Serah Terima CampuShift',
-        channelDescription: 'Notifikasi penyelesaian serah terima dan ulasan',
+      final androidDetails = AndroidNotificationDetails(
+        _handoverChannel.id,
+        _handoverChannel.name,
+        channelDescription: _handoverChannel.description,
         importance: Importance.high,
         priority: Priority.high,
+        playSound: true,
+        sound: NotificationService.customAndroidSound,
       );
-      const notificationDetails = NotificationDetails(android: androidDetails);
+      const iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        sound: NotificationService.customIosSoundFile,
+      );
+      final notificationDetails = NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      );
 
       await _notificationsPlugin.show(
         id: proof.meetupId,

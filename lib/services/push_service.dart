@@ -7,13 +7,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'backend.dart';
+import 'notification_service.dart';
 
 const AndroidNotificationChannel _pushChannel = AndroidNotificationChannel(
-  'campusshift_push',
+  'campusshift_push_v2',
   'Aktivitas Transaksi',
   description: 'Ajakan pertemuan, tawaran barter, dan status klaim hibah',
   importance: Importance.max,
   playSound: true,
+  sound: NotificationService.customAndroidSound,
   enableVibration: true,
 );
 
@@ -53,9 +55,16 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
         importance: Importance.max,
         priority: Priority.max,
         playSound: true,
+        sound: NotificationService.customAndroidSound,
         enableVibration: true,
         icon: '@mipmap/ic_launcher',
         styleInformation: BigTextStyleInformation(body),
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        sound: NotificationService.customIosSoundFile,
       ),
     ),
   );
@@ -104,6 +113,9 @@ class PushService {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
+      await androidPlugin?.deleteNotificationChannel(
+        channelId: 'campusshift_push',
+      );
       await androidPlugin?.createNotificationChannel(_pushChannel);
       await androidPlugin?.requestNotificationsPermission();
 
@@ -193,6 +205,7 @@ class PushService {
           importance: Importance.max,
           priority: Priority.max,
           playSound: true,
+          sound: NotificationService.customAndroidSound,
           enableVibration: true,
           icon: '@mipmap/ic_launcher',
           styleInformation: BigTextStyleInformation(body),
@@ -201,6 +214,7 @@ class PushService {
           presentAlert: true,
           presentBadge: true,
           presentSound: true,
+          sound: NotificationService.customIosSoundFile,
         ),
       ),
     );

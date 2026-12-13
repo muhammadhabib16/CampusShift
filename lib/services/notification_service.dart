@@ -10,24 +10,31 @@ class NotificationService {
 
   static bool _initialized = false;
 
+  static const String customSoundResource = 'notification_sound';
+  static const String customIosSoundFile = 'notification_sound.wav';
+  static const RawResourceAndroidNotificationSound customAndroidSound =
+      RawResourceAndroidNotificationSound(customSoundResource);
+
   static const AndroidNotificationChannel _activityChannel =
       AndroidNotificationChannel(
-        'campusshift_activity_alerts',
+        'campusshift_activity_alerts_v2',
         'Notifikasi Aktivitas CampuShift',
         description:
             'Pop-up untuk ajakan pertemuan, tawaran barter, klaim hibah, dan serah terima',
         importance: Importance.max,
         playSound: true,
+        sound: customAndroidSound,
         enableVibration: true,
       );
 
   static const AndroidNotificationChannel _staleChannel =
       AndroidNotificationChannel(
-        'stale_alert_channel',
+        'stale_alert_channel_v2',
         'Stale Listing Alerts',
         description: 'Notifikasi untuk barang yang lama belum terjual',
         importance: Importance.high,
         playSound: true,
+        sound: customAndroidSound,
         enableVibration: true,
       );
 
@@ -56,6 +63,12 @@ class NotificationService {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
+      await androidPlugin?.deleteNotificationChannel(
+        channelId: 'campusshift_activity_alerts',
+      );
+      await androidPlugin?.deleteNotificationChannel(
+        channelId: 'stale_alert_channel',
+      );
       await androidPlugin?.createNotificationChannel(_activityChannel);
       await androidPlugin?.createNotificationChannel(_staleChannel);
       await androidPlugin?.requestNotificationsPermission();
@@ -82,6 +95,7 @@ class NotificationService {
             importance: Importance.max,
             priority: Priority.max,
             playSound: true,
+            sound: customAndroidSound,
             enableVibration: true,
             ticker: title,
             icon: '@mipmap/ic_launcher',
@@ -92,6 +106,7 @@ class NotificationService {
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
+        sound: customIosSoundFile,
       );
 
       await _notificationsPlugin.show(
@@ -136,10 +151,19 @@ class NotificationService {
             channelDescription: _staleChannel.description,
             importance: Importance.high,
             priority: Priority.high,
+            playSound: true,
+            sound: customAndroidSound,
             icon: '@mipmap/ic_launcher',
           );
+      const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        sound: customIosSoundFile,
+      );
       final NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
+        iOS: iosDetails,
       );
 
       for (final item in stale) {
