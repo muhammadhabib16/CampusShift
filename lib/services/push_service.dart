@@ -71,6 +71,7 @@ class PushService {
   static StreamSubscription<String>? _refreshSub;
 
   static void Function(Map<String, dynamic> data)? onTap;
+  static VoidCallback? onForegroundMessage;
 
   static Future<void> init() async {
     if (kIsWeb || _ready) return;
@@ -171,6 +172,7 @@ class PushService {
   }
 
   static Future<void> _showForeground(RemoteMessage message) async {
+    onForegroundMessage?.call();
     final title = (message.notification?.title ?? '${message.data['title'] ?? ''}')
         .trim();
     final body = (message.notification?.body ?? '${message.data['body'] ?? ''}')

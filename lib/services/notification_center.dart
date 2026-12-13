@@ -42,7 +42,7 @@ class AppNotification {
 class NotificationCenter extends ChangeNotifier {
   NotificationCenter();
 
-  static const Duration pollInterval = Duration(seconds: 15);
+  static const Duration pollInterval = Duration(seconds: 10);
   static const Duration maxAge = Duration(days: 30);
   static const int maxItems = 50;
 
@@ -56,6 +56,7 @@ class NotificationCenter extends ChangeNotifier {
   Timer? _timer;
 
   void Function(int index)? onSelectTab;
+  VoidCallback? onDataUpdated;
 
   List<AppNotification> get items => _items;
   int get unreadCount => _items.where((n) => !n.isRead).length;
@@ -149,6 +150,7 @@ class NotificationCenter extends ChangeNotifier {
           )
           .toList();
       _error = null;
+      onDataUpdated?.call();
 
       if (isFirstLoad) {
         _notifiedKeys.addAll(_items.map((n) => n.key));

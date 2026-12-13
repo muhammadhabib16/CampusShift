@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,9 +12,36 @@ import '../../viewmodels/barter_view_model.dart';
 import '../safe_meet/meetup_form_screen.dart';
 import 'widgets/barter_visuals.dart';
 
-class BarterConfirmationScreen extends StatelessWidget {
+class BarterConfirmationScreen extends StatefulWidget {
   final String dealId;
   const BarterConfirmationScreen({super.key, required this.dealId});
+
+  @override
+  State<BarterConfirmationScreen> createState() =>
+      _BarterConfirmationScreenState();
+}
+
+class _BarterConfirmationScreenState extends State<BarterConfirmationScreen> {
+  Timer? _pollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<BarterViewModel>().refreshDeals();
+    });
+    _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted) return;
+      context.read<BarterViewModel>().refreshDeals();
+    });
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _confirm(BuildContext context, BarterDeal deal) async {
     final viewModel = context.read<BarterViewModel>();
@@ -80,7 +109,7 @@ class BarterConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<BarterViewModel>();
-    final deal = viewModel.dealById(dealId);
+    final deal = viewModel.dealById(widget.dealId);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -95,6 +124,13 @@ class BarterConfirmationScreen extends StatelessWidget {
             color: AppColors.textPrimary,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Perbarui Status',
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            onPressed: () => viewModel.refreshDeals(),
+          ),
+        ],
       ),
       body: deal == null
           ? const Center(
@@ -103,7 +139,11 @@ class BarterConfirmationScreen extends StatelessWidget {
                 description: 'Data kesepakatan barter tidak tersedia.',
               ),
             )
-          : _buildContent(context, viewModel, deal),
+          : RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: viewModel.refreshDeals,
+              child: _buildContent(context, viewModel, deal),
+            ),
     );
   }
 
@@ -117,6 +157,7 @@ class BarterConfirmationScreen extends StatelessWidget {
     final topUpPayer = deal.topUpPaidByMe ? 'Kamu' : deal.partnerName;
 
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         children: [

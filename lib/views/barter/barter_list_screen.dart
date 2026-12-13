@@ -40,6 +40,15 @@ class BarterListScreen extends StatelessWidget {
             ),
           ),
           actions: [
+            IconButton(
+              tooltip: 'Muat Ulang Barter',
+              icon: const Icon(
+                Icons.refresh_rounded,
+                color: AppColors.primary,
+              ),
+              onPressed: () =>
+                  context.read<BarterViewModel>().refreshDeals(),
+            ),
             if (onSelectTab != null)
               IconButton(
                 tooltip: 'Cari Barang Barter',
@@ -93,23 +102,41 @@ class _BarterList extends StatelessWidget {
     final barters = sent ? viewModel.sentDeals : viewModel.receivedDeals;
 
     if (barters.isEmpty) {
-      return EmptyState(
-        title: AppStrings.emptyBarterTitle,
-        description: AppStrings.emptyBarterDesc,
-        icon: Icons.swap_horiz_rounded,
-        actionLabel: onExploreBarter != null ? 'Jelajahi Katalog Barter' : null,
-        onAction: onExploreBarter,
+      return RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: viewModel.refreshDeals,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: EmptyState(
+                title: AppStrings.emptyBarterTitle,
+                description: AppStrings.emptyBarterDesc,
+                icon: Icons.swap_horiz_rounded,
+                actionLabel:
+                    onExploreBarter != null ? 'Jelajahi Katalog Barter' : null,
+                onAction: onExploreBarter,
+              ),
+            ),
+          ),
+        ),
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      itemCount: barters.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (context, index) {
-        final barter = barters[index];
-        return _buildBarterCard(context, barter);
-      },
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: viewModel.refreshDeals,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: barters.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (context, index) {
+          final barter = barters[index];
+          return _buildBarterCard(context, barter);
+        },
+      ),
     );
   }
 

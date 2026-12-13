@@ -6,6 +6,7 @@ import '../models/user.dart';
 import '../services/connectivity_service.dart';
 import '../services/meetup_repository.dart';
 import '../services/notification_center.dart';
+import '../services/push_service.dart';
 import '../shared/widgets/offline_banner.dart';
 import '../theme/app_tokens.dart';
 import '../viewmodels/auth_view_model.dart';
@@ -74,9 +75,13 @@ class _MainScreenState extends State<MainScreen>
     if (ConnectivityService.instance.onReconnect == _reloadAfterReconnect) {
       ConnectivityService.instance.onReconnect = null;
     }
+    if (PushService.onForegroundMessage == _syncRealtimeData) {
+      PushService.onForegroundMessage = null;
+    }
     _notifications
       ?..stop()
-      ..onSelectTab = null;
+      ..onSelectTab = null
+      ..onDataUpdated = null;
     super.dispose();
   }
 
@@ -98,9 +103,20 @@ class _MainScreenState extends State<MainScreen>
       userId: user.id,
       userName: user.fullName,
     );
+    PushService.onForegroundMessage = _syncRealtimeData;
     _notifications = context.read<NotificationCenter>()
       ..onSelectTab = _selectTab
+      ..onDataUpdated = _syncRealtimeData
       ..start(user.id);
+  }
+
+  void _syncRealtimeData() {
+    if (!mounted || context.read<AuthViewModel>().currentUser == null) return;
+    context.read<BarterViewModel>().refreshDeals();
+    MeetupRepository().refresh();
+    context.read<HandoverViewModel>().refreshConfirmedMeetups();
+    context.read<HandoverViewModel>().refreshProofsAndReviews();
+    context.read<GrantClaimViewModel>().syncClaims();
   }
 
   void _reloadAfterReconnect() {
@@ -115,9 +131,22 @@ class _MainScreenState extends State<MainScreen>
   }
 
   void _selectTab(int index) {
-    if (index == _selectedIndex || index < 0 || index >= _screens.length) {
-      return;
+    if (index < 0 || index >= _screens.length) return;
+    if (index == AppTabs.home) {
+      context.read<HomeViewModel>().loadLatestListings();
+      MeetupRepository().refresh();
+    } else if (index == AppTabs.catalog) {
+      context.read<ItemViewModel>().fetchCatalog();
+    } else if (index == AppTabs.barter) {
+      context.read<BarterViewModel>().refreshDeals();
+    } else if (index == AppTabs.meetups) {
+      MeetupRepository().refresh();
+    } else if (index == AppTabs.profile) {
+      context.read<ItemViewModel>().fetchMyItems();
+      context.read<HandoverViewModel>().refreshConfirmedMeetups();
+      context.read<HandoverViewModel>().refreshProofsAndReviews();
     }
+    if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
     _tabFadeController.forward(from: 0.72);
   }

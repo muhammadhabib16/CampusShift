@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/barter_deal.dart';
 import '../models/barter_item.dart';
+import '../services/backend.dart';
 import '../services/barter_service.dart';
 import '../utils/error_message.dart';
 
@@ -63,6 +64,16 @@ class BarterViewModel extends ChangeNotifier {
     try {
       _myItems = await _service.getMyActiveItems();
       if (_selectedIndex >= _myItems.length) _selectedIndex = 0;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> refreshDeals() async {
+    if (!await Backend.isOnline()) return;
+    try {
+      final latest = await _service.getMyDeals();
+      _deals = latest;
+      _errorMessage = null;
       notifyListeners();
     } catch (_) {}
   }
