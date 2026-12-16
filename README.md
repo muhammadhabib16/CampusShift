@@ -22,7 +22,7 @@ Barang dapat berpindah tangan melalui tiga jalur:
 
 Hanya ada satu jenis akun (Mahasiswa). Dalam setiap transaksi, pengguna berperan sebagai **Pemilik Barang** (penjual/donatur) atau **Peminat** (pembeli/pengaju barter/pemohon).
 
-Spesifikasi lengkap ada di [PRD v1.3](docs/prd/prd.md) ([versi PDF](docs/prd/PRD_CampusShift_Kelompok_3_v1.3.pdf)).
+Spesifikasi lengkap ada di [PRD](docs/prd/prd.md) ([versi PDF v1.4](docs/prd/PRD_CampusShift_Kelompok_3_v1.4.pdf)).
 
 ## Download & Panduan Instalasi (Android)
 
@@ -145,8 +145,11 @@ Ringkasan dari [TEAM_GUIDELINES.md](docs/panduan/TEAM_GUIDELINES.md):
 
 ## Dokumentasi
 
-- [PRD v1.3](docs/prd/prd.md) ([PDF](docs/prd/PRD_CampusShift_Kelompok_3_v1.3.pdf)) — masalah, peran pengguna, requirement beserta aturan bisnis & kriteria penerimaan, siklus status, notifikasi, skenario uji
+- [PRD](docs/prd/prd.md) ([PDF v1.4](docs/prd/PRD_CampusShift_Kelompok_3_v1.4.pdf)) — masalah, peran pengguna, requirement beserta aturan bisnis & kriteria penerimaan, siklus status, notifikasi, skenario uji
+- [Kontrak API](docs/teknis/api_contract.md) & [Komponen UI](docs/teknis/components.md) — spesifikasi teknis integrasi backend dan design system
+- [Deskripsi Aplikasi](docs/laporan/DESKRIPSI_APLIKASI.md) ([Word](docs/laporan/Deskripsi_Aplikasi_CampuShift_Kelompok_3.docx)) & [Laporan Refleksi](docs/laporan/refleksi/)
 - [Timeline v4](docs/perencanaan/CampuShift_Timeline_v4.xlsx) — Gantt chart, to-do per anggota, milestone
+- [Instruksi Demo Per Modul](docs/panduan/Instruksi_Demo_CampuShift_Per_Modul.docx) — skenario demo lengkap dengan timestamp per fitur
 - [Panduan Tim](docs/panduan/TEAM_GUIDELINES.md) — Git, MVVM, integrasi antar modul, standar API & UI
 - [Progress Report 1](docs/laporan/progress_report_1.md) ([PDF](docs/laporan/Progress_Report_1_CampuShift_Kelompok_3.pdf)) — progress aplikasi, kendala, code audit & refactoring, koordinasi tim
 - [Aturan Project Mobile 2026](docs/panduan/Aturan_Project_Mobile_2026.md) — ketentuan tugas dari dosen
