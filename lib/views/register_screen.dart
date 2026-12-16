@@ -21,10 +21,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  final List<String> _universities = [
-    'Universitas Andalas',
-    'Universitas Negeri Padang',
-  ];
+  final List<String> _universities = ['Universitas Andalas'];
 
   @override
   void dispose() {

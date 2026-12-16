@@ -63,11 +63,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _bypassLogin() {
-    AppSnackBar.showInfo(context, 'Mode uji: masuk tanpa koneksi server');
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
-  }
+  // void _bypassLogin() {
+  //   AppSnackBar.showInfo(context, 'Mode uji: masuk tanpa koneksi server');
+  //   Navigator.of(context)
+  //       .pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -243,26 +243,26 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
 
-                if (kDebugMode) ...[
-                  const SizedBox(height: AppSpacing.xl),
-                  Center(
-                    child: OutlinedButton.icon(
-                      onPressed: _bypassLogin,
-                      icon: const Icon(Icons.bug_report_outlined, size: 16),
-                      label: const Text(
-                        'Masuk tanpa server (mode uji)',
-                        style: TextStyle(fontSize: 12),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(180, 40),
-                        foregroundColor: AppColors.accent,
-                        side: BorderSide(
-                          color: AppColors.accent.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                // if (kDebugMode) ...[
+                //   const SizedBox(height: AppSpacing.xl),
+                //   Center(
+                //     child: OutlinedButton.icon(
+                //       onPressed: _bypassLogin,
+                //       icon: const Icon(Icons.bug_report_outlined, size: 16),
+                //       label: const Text(
+                //         'Masuk tanpa server (mode uji)',
+                //         style: TextStyle(fontSize: 12),
+                //       ),
+                //       style: OutlinedButton.styleFrom(
+                //         minimumSize: const Size(180, 40),
+                //         foregroundColor: AppColors.accent,
+                //         side: BorderSide(
+                //           color: AppColors.accent.withValues(alpha: 0.5),
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // ],
               ],
             ),
           ),
