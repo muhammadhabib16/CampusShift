@@ -31,27 +31,45 @@ class ItemViewModel extends ChangeNotifier {
   double get minPrice => _minPrice;
   double get maxPrice => _maxPrice;
 
-  Future<void> fetchCatalog() async {
+  Future<T> _runTask<T>(
+    Future<T> Function() action, {
+    required T fallback,
+  }) async {
     _isLoading = true;
     _errorMessage = '';
     notifyListeners();
     try {
-      final items = await ItemService.getCatalog(
-        search: _searchQuery,
-        category: _selectedCategory,
-        type: _selectedType,
-        minPrice: _minPrice,
-        maxPrice: _maxPrice,
-      );
-
-      _catalogItems = items.where(_matchesFilter).toList();
+      return await action();
     } catch (e) {
       _errorMessage = errorMessageOf(e);
+      return fallback;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
+  Future<void> _loadCatalogSilent() async {
+    final items = await ItemService.getCatalog(
+      search: _searchQuery,
+      category: _selectedCategory,
+      type: _selectedType,
+      minPrice: _minPrice,
+      maxPrice: _maxPrice,
+    );
+    _catalogItems = items.where(_matchesFilter).toList();
+  }
+
+  Future<void> _loadMyItemsSilent() async {
+    _myItems = await ItemService.getMyItems();
+    NotificationService.checkStaleListings(_myItems);
+  }
+
+  Future<void> fetchCatalog() =>
+      _runTask<void>(_loadCatalogSilent, fallback: null);
+
+  Future<void> fetchMyItems() =>
+      _runTask<void>(_loadMyItemsSilent, fallback: null);
 
   bool _matchesFilter(ItemModel item) {
     if (_selectedCategory != 'Semua Kategori' &&
@@ -108,102 +126,51 @@ class ItemViewModel extends ChangeNotifier {
     fetchCatalog();
   }
 
-  Future<bool> addListing(Map<String, dynamic> data, List<File> images) async {
-    _isLoading = true;
-    _errorMessage = '';
-    notifyListeners();
-    bool success = false;
-    try {
-      success = await ItemService.createListing(data, images);
+  Future<bool> addListing(Map<String, dynamic> data, List<File> images) {
+    return _runTask<bool>(() async {
+      final success = await ItemService.createListing(data, images);
       if (success) {
-        await fetchCatalog();
-        await fetchMyItems();
+        await _loadCatalogSilent();
+        await _loadMyItemsSilent();
       }
-    } catch (e) {
-      _errorMessage = errorMessageOf(e);
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-    return success;
+      return success;
+    }, fallback: false);
   }
 
-  Future<void> fetchMyItems() async {
-    _isLoading = true;
-    _errorMessage = '';
-    notifyListeners();
-    try {
-      _myItems = await ItemService.getMyItems();
-      NotificationService.checkStaleListings(_myItems);
-    } catch (e) {
-      _errorMessage = errorMessageOf(e);
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<bool> changeItemStatus(String id, String newStatus) async {
-    _isLoading = true;
-    _errorMessage = '';
-    notifyListeners();
-    try {
+  Future<bool> changeItemStatus(String id, String newStatus) {
+    return _runTask<bool>(() async {
       if (newStatus == 'Archived') {
         await ItemService.archiveListing(id);
       } else if (newStatus == 'Available') {
         await ItemService.activateListing(id);
       }
-      await fetchMyItems();
-      await fetchCatalog();
+      await _loadMyItemsSilent();
+      await _loadCatalogSilent();
       return true;
-    } catch (e) {
-      _errorMessage = errorMessageOf(e);
-      return false;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    }, fallback: false);
   }
 
-  Future<bool> deleteMyItem(String id) async {
-    _isLoading = true;
-    _errorMessage = '';
-    notifyListeners();
-    try {
+  Future<bool> deleteMyItem(String id) {
+    return _runTask<bool>(() async {
       await ItemService.deleteListing(id);
-      await fetchMyItems();
-      await fetchCatalog();
+      await _loadMyItemsSilent();
+      await _loadCatalogSilent();
       return true;
-    } catch (e) {
-      _errorMessage = errorMessageOf(e);
-      return false;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    }, fallback: false);
   }
 
   Future<bool> updateListing(
     String id,
     Map<String, dynamic> data,
     List<File> images,
-  ) async {
-    _isLoading = true;
-    _errorMessage = '';
-    notifyListeners();
-    bool success = false;
-    try {
-      success = await ItemService.updateListing(id, data, images);
+  ) {
+    return _runTask<bool>(() async {
+      final success = await ItemService.updateListing(id, data, images);
       if (success) {
-        await fetchCatalog();
-        await fetchMyItems();
+        await _loadCatalogSilent();
+        await _loadMyItemsSilent();
       }
-    } catch (e) {
-      _errorMessage = errorMessageOf(e);
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-    return success;
+      return success;
+    }, fallback: false);
   }
 }

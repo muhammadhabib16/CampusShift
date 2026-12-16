@@ -71,8 +71,7 @@ class BarterViewModel extends ChangeNotifier {
   Future<void> refreshDeals() async {
     if (!await Backend.isOnline()) return;
     try {
-      final latest = await _service.getMyDeals();
-      _deals = latest;
+      _deals = await _service.getMyDeals();
       _errorMessage = null;
       notifyListeners();
     } catch (_) {}
@@ -126,17 +125,24 @@ class BarterViewModel extends ChangeNotifier {
     _deals = [for (final d in _deals) d.id == updated.id ? updated : d];
   }
 
-  Future<bool> rejectDeal(String dealId, {String? reason}) async {
-    final deal = dealById(dealId);
-    if (deal == null) return false;
+  Future<bool> _runSubmit(
+    Future<void> Function() action, {
+    required String fallbackError,
+    Future<void> Function()? onError,
+  }) async {
     _isSubmitting = true;
     _errorMessage = null;
     notifyListeners();
     try {
-      _replaceDeal(await _service.rejectDeal(deal, reason: reason));
+      await action();
       return true;
     } catch (e) {
-      _errorMessage = errorMessageOf(e, fallback: 'Gagal menolak tawaran, coba lagi');
+      _errorMessage = errorMessageOf(e, fallback: fallbackError);
+      if (onError != null) {
+        try {
+          await onError();
+        } catch (_) {}
+      }
       return false;
     } finally {
       _isSubmitting = false;
@@ -144,50 +150,36 @@ class BarterViewModel extends ChangeNotifier {
     }
   }
 
+  Future<bool> rejectDeal(String dealId, {String? reason}) async {
+    final deal = dealById(dealId);
+    if (deal == null) return false;
+    return _runSubmit(
+      () async => _replaceDeal(await _service.rejectDeal(deal, reason: reason)),
+      fallbackError: 'Gagal menolak tawaran, coba lagi',
+    );
+  }
+
   Future<bool> cancelDeal(String dealId, {String? reason}) async {
     final deal = dealById(dealId);
     if (deal == null) return false;
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-    try {
+    return _runSubmit(() async {
       final updated = await _service.cancelDeal(deal, reason: reason);
       if (updated == null) {
         _deals = _deals.where((d) => d.id != dealId).toList();
       } else {
         _replaceDeal(updated);
       }
-      return true;
-    } catch (e) {
-      _errorMessage = errorMessageOf(e, fallback: 'Gagal membatalkan tawaran, coba lagi');
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    }, fallbackError: 'Gagal membatalkan tawaran, coba lagi');
   }
 
   Future<bool> confirmDeal(String dealId) async {
     final deal = dealById(dealId);
     if (deal == null || !canConfirm(deal)) return false;
-
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-    try {
-      final updated = await _service.confirmDeal(deal);
-      _replaceDeal(updated);
-      return true;
-    } catch (e) {
-      _errorMessage = errorMessageOf(e, fallback: 'Gagal mengonfirmasi kesepakatan, coba lagi');
-      try {
-        _deals = await _service.getMyDeals();
-      } catch (_) {}
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    return _runSubmit(
+      () async => _replaceDeal(await _service.confirmDeal(deal)),
+      fallbackError: 'Gagal mengonfirmasi kesepakatan, coba lagi',
+      onError: () async => _deals = await _service.getMyDeals(),
+    );
   }
 
   Future<bool> submitProposal(String topUpText) async {
@@ -196,11 +188,7 @@ class BarterViewModel extends ChangeNotifier {
     if (offered == null || target == null || validateTopUp(topUpText) != null) {
       return false;
     }
-
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-    try {
+    return _runSubmit(() async {
       await _service.submitProposal(
         offeredItem: offered,
         targetItem: target,
@@ -209,13 +197,6 @@ class BarterViewModel extends ChangeNotifier {
       try {
         _deals = await _service.getMyDeals();
       } catch (_) {}
-      return true;
-    } catch (e) {
-      _errorMessage = errorMessageOf(e, fallback: 'Gagal mengirim penawaran, coba lagi');
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    }, fallbackError: 'Gagal mengirim penawaran, coba lagi');
   }
 }
