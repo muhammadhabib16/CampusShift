@@ -45,7 +45,8 @@ class GrantNotificationService {
     for (final incoming in incomingDonorClaims) {
       if (!_knownDonorIncomingClaimIds.contains(incoming.id)) {
         if (_knownDonorIncomingClaimIds.isNotEmpty && incoming.status == 'Pending') {
-          final msg = 'Klaim baru (${incoming.urgency}) dari ${incoming.applicantName} untuk${incoming.itemTitle}.';
+          final msg =
+              'Klaim baru (${incoming.urgency}) dari ${incoming.applicantName} untuk ${incoming.itemTitle}.';
           triggeredAlerts.add(msg);
           _recordNotification('N-06 Claim Status Alert (Donatur)', msg, incoming.id);
         }
@@ -63,7 +64,7 @@ class GrantNotificationService {
     final duration = testMode ? const Duration(seconds: 10) : const Duration(days: 2);
     final scheduledTime = DateTime.now().add(duration);
     _scheduledPickupReminders[claim.id] = scheduledTime;
-    debugPrint('[N-07 Pickup Reminder] Dijadwalkan untuk ${claim.itemTitle} pada$scheduledTime');
+    debugPrint('[N-07 Pickup Reminder] Dijadwalkan untuk ${claim.itemTitle} pada $scheduledTime');
   }
 
   void cancelPickupReminder(String claimId) {
@@ -76,9 +77,10 @@ class GrantNotificationService {
     if (claim.status == 'Approved') {
       return 'Klaim ${claim.itemTitle} disetujui. Jadwalkan pengambilan.';
     } else if (claim.status == 'Rejected') {
-      return 'Klaim ${claim.itemTitle} ditolak.${claim.rejectionReason != null ? " (${claim.rejectionReason})" : ""}';
+      final hasReason = (claim.rejectionReason ?? '').trim().isNotEmpty;
+      return 'Klaim ${claim.itemTitle} ditolak.${hasReason ? " (${claim.rejectionReason})" : ""}';
     }
-    return 'Status klaim ${claim.itemTitle}:${claim.status}';
+    return 'Status klaim ${claim.itemTitle}: ${claim.status}';
   }
 
   void _recordNotification(String title, String body, String referenceId) {

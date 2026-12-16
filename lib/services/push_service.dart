@@ -20,25 +20,22 @@ const AndroidNotificationChannel _pushChannel = AndroidNotificationChannel(
 );
 
 AndroidNotificationChannel _channelForPayload(Map<String, dynamic> data) {
-  switch ('${data['type'] ?? ''}'.toLowerCase()) {
-    case 'listing':
-      return NotificationService.listingChannel;
-    case 'meetup':
-      return '${data['status'] ?? ''}' == 'Selesai'
+  return switch ('${data['type'] ?? ''}'.toLowerCase()) {
+    'listing' => NotificationService.listingChannel,
+    'meetup' =>
+      '${data['status'] ?? ''}' == 'Selesai'
           ? NotificationService.handoverChannel
-          : NotificationService.safeMeetChannel;
-    case 'barter':
-      return NotificationService.barterChannel;
-    case 'handover':
-    case 'review':
-      return NotificationService.handoverChannel;
-    case 'claim':
-    case 'grant':
-      return NotificationService.socialGrantChannel;
-    default:
-      return _pushChannel;
-  }
+          : NotificationService.safeMeetChannel,
+    'barter' => NotificationService.barterChannel,
+    'handover' || 'review' => NotificationService.handoverChannel,
+    'claim' || 'grant' => NotificationService.socialGrantChannel,
+    _ => _pushChannel,
+  };
 }
+
+int _notificationIdFor(RemoteMessage message) =>
+    (message.messageId ?? '${DateTime.now().microsecondsSinceEpoch}').hashCode &
+    0x7fffffff;
 
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
@@ -50,10 +47,11 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   if (title.isEmpty && body.isEmpty) return;
 
   final plugin = FlutterLocalNotificationsPlugin();
-  const initSettings = InitializationSettings(
-    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+  await plugin.initialize(
+    settings: const InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    ),
   );
-  await plugin.initialize(settings: initSettings);
   final channel = _channelForPayload(message.data);
   await plugin
       .resolvePlatformSpecificImplementation<
@@ -62,32 +60,13 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
       ?.createNotificationChannel(channel);
 
   await plugin.show(
-    id:
-        (message.messageId ?? '${DateTime.now().microsecondsSinceEpoch}')
-            .hashCode &
-        0x7fffffff,
+    id: _notificationIdFor(message),
     title: title.isEmpty ? 'CampuShift' : title,
     body: body,
     payload: jsonEncode(message.data),
-    notificationDetails: NotificationDetails(
-      android: AndroidNotificationDetails(
-        channel.id,
-        channel.name,
-        channelDescription: channel.description,
-        importance: Importance.max,
-        priority: Priority.max,
-        playSound: true,
-        sound: NotificationService.customAndroidSound,
-        enableVibration: true,
-        icon: '@mipmap/ic_launcher',
-        styleInformation: BigTextStyleInformation(body),
-      ),
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-        sound: NotificationService.customIosSoundFile,
-      ),
+    notificationDetails: NotificationService.buildNotificationDetails(
+      channel: channel,
+      body: body,
     ),
   );
 }
@@ -110,26 +89,9 @@ class PushService {
       await Firebase.initializeApp();
       FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
-      const initSettings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
-        ),
-      );
       await _local.initialize(
-        settings: initSettings,
-        onDidReceiveNotificationResponse: (response) {
-          final payload = response.payload;
-          if (payload == null || payload.isEmpty) return;
-          try {
-            final decoded = jsonDecode(payload);
-            if (decoded is Map) {
-              onTap?.call(Map<String, dynamic>.from(decoded));
-            }
-          } catch (_) {}
-        },
+        settings: NotificationService.defaultInitSettings,
+        onDidReceiveNotificationResponse: _handleNotificationTap,
       );
 
       final androidPlugin = _local
@@ -146,8 +108,8 @@ class PushService {
       await androidPlugin?.requestNotificationsPermission();
 
       FirebaseMessaging.onMessage.listen(_showForeground);
-
       FirebaseMessaging.onMessageOpenedApp.listen((m) => onTap?.call(m.data));
+
       final initial = await FirebaseMessaging.instance.getInitialMessage();
       if (initial != null) {
         Future.microtask(() => onTap?.call(initial.data));
@@ -157,6 +119,17 @@ class PushService {
     } catch (e) {
       debugPrint('PushService.init gagal: $e');
     }
+  }
+
+  static void _handleNotificationTap(NotificationResponse response) {
+    final payload = response.payload;
+    if (payload == null || payload.isEmpty) return;
+    try {
+      final decoded = jsonDecode(payload);
+      if (decoded is Map) {
+        onTap?.call(Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {}
   }
 
   static Future<void> registerDevice() async {
@@ -218,32 +191,13 @@ class PushService {
 
     final channel = _channelForPayload(message.data);
     await _local.show(
-      id:
-          (message.messageId ?? '${DateTime.now().microsecondsSinceEpoch}')
-              .hashCode &
-          0x7fffffff,
+      id: _notificationIdFor(message),
       title: title.isEmpty ? 'CampuShift' : title,
       body: body,
       payload: jsonEncode(message.data),
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          channel.id,
-          channel.name,
-          channelDescription: channel.description,
-          importance: Importance.max,
-          priority: Priority.max,
-          playSound: true,
-          sound: NotificationService.customAndroidSound,
-          enableVibration: true,
-          icon: '@mipmap/ic_launcher',
-          styleInformation: BigTextStyleInformation(body),
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-          sound: NotificationService.customIosSoundFile,
-        ),
+      notificationDetails: NotificationService.buildNotificationDetails(
+        channel: channel,
+        body: body,
       ),
     );
   }
