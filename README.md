@@ -64,19 +64,19 @@ Backend REST API dikoordinasikan oleh Bayu dan Habib. Jadwal dan to-do tiap angg
 - **Mobile:** Flutter (Dart SDK `^3.13.1`), Material Design 3, target Android 8.0 (API 26) – Android 14
 - **Arsitektur:** MVVM (`views/`, `viewmodels/`, `models/`, `services/`) dengan state management `provider` (`ChangeNotifier`)
 - **Backend:** RESTful API mandiri (Node.js/Express) + basis data relasional, autentikasi JWT
-- **Notifikasi:** `flutter_local_notifications` (dengan fcm)
+- **Notifikasi:** Firebase Cloud Messaging (`firebase_messaging`) + `flutter_local_notifications` dengan channel modular per modul (M1–M5) dan suara notifikasi custom (`campusshift_notif.wav`), mendukung notifikasi *foreground*, *background*, hingga aplikasi ditutup (*terminated*)
 - **Hardware:** Kamera (`image_picker`, `mobile_scanner`) dan GPS (`geolocator`)
 - **Peta:** `flutter_map` dengan tile OpenStreetMap, hanya sebagai tampilan visual titik temu COD di sekitar Universitas Andalas
-- **Tanpa Firebase** dalam bentuk apa pun (database, auth, storage, maupun notifikasi)
+- **Firebase terbatas pada FCM:** database, autentikasi (JWT), dan penyimpanan file tetap menggunakan backend REST API mandiri
 - **Tanpa payment gateway**
 
 ## Cakupan
 
-**Termasuk:** autentikasi & profil, listing berfoto kamera, titik temu COD resmi di sekitar Universitas Andalas (peta visual dan jarak GPS), barter dengan dual-confirmation, klaim hibah, validasi serah terima dengan kode QR, ulasan & reputasi, serta notifikasi lokal per modul.
+**Termasuk:** autentikasi & profil, listing berfoto kamera, titik temu COD resmi di sekitar Universitas Andalas (peta visual dan jarak GPS), barter dengan dual-confirmation, klaim hibah, validasi serah terima dengan kode QR, ulasan & reputasi, serta push notification real-time (FCM) dan notifikasi lokal per modul.
 
 **Tidak termasuk:**
 - **Payment gateway dan pencatatan pembayaran.** Uang tunai (harga jual atau cash top-up) diserahkan langsung saat bertemu di titik temu; transaksi dinyatakan selesai melalui pemindaian QR serah terima, bukan konfirmasi pembayaran.
-- Fitur chat antar pengguna dan pesan teks pada tawaran barter (komunikasi lanjutan direncanakan lewat WhatsApp), kurir/ekspedisi, dan push notification real-time.
+- Fitur chat antar pengguna dan pesan teks pada tawaran barter (komunikasi lanjutan direncanakan lewat WhatsApp), serta layanan kurir/ekspedisi.
 - Platform iOS dan Web.
 
 Daftar lengkap ada di PRD bagian 3 (Scope).
@@ -85,27 +85,36 @@ Daftar lengkap ada di PRD bagian 3 (Scope).
 
 ```
 lib/
-├── main.dart              # Entry point, tema, & pendaftaran ViewModel (MultiProvider)
-├── models/                # Entitas data + fromJson/toJson (barter_item, barter_deal)
-├── services/              # Sumber data: REST API / local storage (auth_service, barter_service)
-├── viewmodels/            # State & logika per modul, ChangeNotifier (auth_view_model, barter_view_model)
-├── utils/                 # Fungsi bantu umum (formatters)
-└── views/                 # UI (widget) saja; membaca state dari ViewModel, tanpa memanggil service
+├── main.dart              # Entry point, inisialisasi FCM/notifikasi, tema, & MultiProvider
+├── core/                  # Konstanta global (app_strings, app_tabs, listing_options)
+├── theme/                 # Design system (app_tokens, app_theme, status_style)
+├── shared/widgets/        # Komponen UI reusable (AppCard, StatusBadge, AppSnackBar, dll.)
+├── models/                # Entitas data + fromJson/toJson seluruh modul
+├── services/              # REST API, FCM (push_service), notifikasi lokal, & local storage
+├── viewmodels/            # State & logika per modul (ChangeNotifier)
+├── utils/                 # Fungsi bantu umum (formatters, haversine, error_message)
+└── views/                 # UI (widget) per layar dan per modul
     ├── splash_screen.dart, onboarding_screen.dart
     ├── login_screen.dart, register_screen.dart
-    ├── main_screen.dart, home_screen.dart, profile_screen.dart
-    └── barter/            # Modul 3
-test/                      # Unit test ViewModel & widget test alur barter
+    ├── main_screen.dart, home_screen.dart, profile_screen.dart, notifications_screen.dart
+    ├── home/              # Komponen Beranda (header, quick actions, active meetup, banner)
+    ├── listing/           # Modul 1: Listing & Kondisi Fisik
+    ├── safe_meet/         # Modul 2: Safe-Meet Point & Pertemuan
+    ├── barter/            # Modul 3: Barter & Cash Top-Up
+    ├── handover/          # Modul 4: Serah Terima QR & Reputasi
+    └── hibah/             # Modul 5: Hibah & Klaim
+test/                      # Unit test, widget test, & contract parsing test (64 tests)
 docs/
 ├── README.md              # Indeks dokumen
-├── prd/                   # PRD (md + PDF) dan diagram alur
-├── laporan/               # Progress report & lampiran
+├── prd/                   # PRD (md + PDF v1.4) dan diagram alur
+├── teknis/                # Kontrak API & spesifikasi komponen UI
+├── laporan/               # Deskripsi aplikasi, Progress Report, & refleksi anggota
 ├── perencanaan/           # Timeline & to-do per anggota
-├── panduan/               # TEAM_GUIDELINES (wajib dibaca) & aturan project dari dosen
+├── panduan/               # Instruksi demo per modul, TEAM_GUIDELINES, & aturan dosen
 └── ai_logs/               # AI Usage Log per anggota
 ```
 
-Alur data mengikuti MVVM: **View → ViewModel → Service → API/data**. View tidak memanggil service secara langsung. Jalankan `flutter test` untuk menguji ViewModel dan alur barter.
+Alur data mengikuti MVVM: **View → ViewModel → Service → API/data**. View tidak memanggil service secara langsung. Jalankan `flutter test` untuk menjalankan seluruh pengujian.
 
 ## Menjalankan Aplikasi
 
@@ -118,7 +127,9 @@ flutter pub get
 flutter run
 ```
 
-**Backend:** secara default aplikasi terhubung ke server produksi di [`lib/services/api_config.dart`](lib/services/api_config.dart) (`https://campusshift-api.habibdev.site/api`). Untuk pengembangan lokal, Anda dapat menimpanya saat menjalankan aplikasi dengan `--dart-define=API_BASE_URL=http://10.0.2.2:5000/api`.
+**Backend & FCM:**
+- Secara default aplikasi terhubung ke server produksi di [`lib/services/api_config.dart`](lib/services/api_config.dart) (`https://campusshift-api.habibdev.site/api`). Untuk pengembangan lokal, Anda dapat menimpanya saat menjalankan aplikasi dengan `--dart-define=API_BASE_URL=http://10.0.2.2:5000/api`.
+- Untuk mengaktifkan push notification **FCM** pada build lokal Android, letakkan file `google-services.json` di `android/app/google-services.json` (file ini masuk `.gitignore`). Pada rilis otomatis GitHub Actions, file disuntikkan melalui secret `GOOGLE_SERVICES_JSON_BASE64`.
 
 ### Rilis Versi Baru (Otomatis via GitHub Actions)
 
