@@ -5,7 +5,7 @@ import '../../shared/widgets/shared_widgets.dart';
 import '../../theme/app_tokens.dart';
 import '../handover/handover_meetup_list_screen.dart';
 import '../handover/riwayat_transaksi_screen.dart';
-import '../katalog_hibah_screen.dart';
+import '../hibah/katalog_hibah_screen.dart';
 import '../listing/add_listing_screen.dart';
 import '../safe_meet/my_meetups_screen.dart';
 import '../safe_meet/safe_meet_directory_screen.dart';

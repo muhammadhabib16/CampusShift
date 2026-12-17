@@ -16,9 +16,9 @@ import 'viewmodels/handover_view_model.dart';
 import 'viewmodels/home_view_model.dart';
 import 'viewmodels/item_viewmodel.dart';
 import 'viewmodels/social_grant_viewmodel.dart';
-import 'views/ajukan_klaim_screen.dart';
-import 'views/daftar_detail_klaim_screen.dart';
-import 'views/katalog_hibah_screen.dart';
+import 'views/hibah/ajukan_klaim_screen.dart';
+import 'views/hibah/daftar_detail_klaim_screen.dart';
+import 'views/hibah/katalog_hibah_screen.dart';
 import 'views/splash_screen.dart';
 
 void main() async {

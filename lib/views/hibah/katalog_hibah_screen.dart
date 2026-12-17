@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../models/social_grant.dart';
-import '../viewmodels/grant_claim_viewmodel.dart';
-import '../viewmodels/social_grant_viewmodel.dart';
+import '../../models/social_grant.dart';
+import '../../viewmodels/grant_claim_viewmodel.dart';
+import '../../viewmodels/social_grant_viewmodel.dart';
 import 'ajukan_klaim_screen.dart';
 import 'daftar_detail_klaim_screen.dart';
-import '../shared/widgets/user_link.dart';
-import '../theme/app_tokens.dart';
+import '../../shared/widgets/user_link.dart';
+import '../../theme/app_tokens.dart';
 
 class KatalogHibahScreen extends StatefulWidget {
   const KatalogHibahScreen({super.key});
