@@ -64,7 +64,7 @@ Backend REST API dikoordinasikan oleh Bayu dan Habib. Jadwal dan to-do tiap angg
 - **Mobile:** Flutter (Dart SDK `^3.13.1`), Material Design 3, target Android 8.0 (API 26) – Android 14
 - **Arsitektur:** MVVM (`views/`, `viewmodels/`, `models/`, `services/`) dengan state management `provider` (`ChangeNotifier`)
 - **Backend:** RESTful API mandiri (Node.js/Express) + basis data relasional, autentikasi JWT
-- **Notifikasi:** `flutter_local_notifications` (tanpa FCM)
+- **Notifikasi:** `flutter_local_notifications` (dengan fcm)
 - **Hardware:** Kamera (`image_picker`, `mobile_scanner`) dan GPS (`geolocator`)
 - **Peta:** `flutter_map` dengan tile OpenStreetMap, hanya sebagai tampilan visual titik temu COD di sekitar Universitas Andalas
 - **Tanpa Firebase** dalam bentuk apa pun (database, auth, storage, maupun notifikasi)
